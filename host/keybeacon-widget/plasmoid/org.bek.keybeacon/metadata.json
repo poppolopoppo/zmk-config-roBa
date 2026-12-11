@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.bek.keybeacon",
+        "Name": "KeyBeacon",
+        "Description": "Live layer, modifiers, battery and host state from a KeyBeacon keyboard",
+        "Icon": "input-keyboard",
+        "Version": "0.1.0",
+        "License": "MIT",
+        "Category": "Hardware",
+        "EnabledByDefault": true,
+        "Authors": [{ "Name": "Bek" }]
+    }
+}

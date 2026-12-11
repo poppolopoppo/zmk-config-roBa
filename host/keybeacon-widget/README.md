@@ -1,0 +1,86 @@
+# KeyBeacon on RoBa (Linux/KDE)
+
+Shows the RoBa keyboard's live state in a KDE Plasma 6 panel widget: active layer,
+held modifiers, per-half battery, profile slot and whether this computer owns the
+link. State arrives from the keyboard's [KeyBeacon](https://ykiewang.github.io/keybeacon/)
+BLE service (KBP) through a small user-level daemon; nothing is polled.
+
+The official KeyBeacon app is macOS/Windows only, so this repo ships its own
+daemon + plasmoid for Linux.
+
+## What you need
+
+- Plasma 6.8 or newer (uses `org.kde.plasma.workspace.dbus`).
+- BlueZ running, keyboard paired and connected as a Bluetooth HID device.
+- The `roBa_R` firmware from this repo, which enables the `zmk-keybeacon` module
+  (`CONFIG_ZMK_KEYBEACON=y`, keymap characteristic disabled).
+
+## Firmware
+
+The module is pinned in `config/west.yml` and enabled only on the right (central)
+half in `boards/shields/roBa/roBa_R.conf`. Flash the right half first:
+
+```bash
+cp roBa_R/zephyr/zmk.uf2 /run/media/$USER/XIAO-SENSE/
+```
+
+Layer names come from the `label` properties in `config/roBa.keymap`
+(`BASE`, `FUNCTION`, `NUM`, …). Without a label the widget falls back to `L<n>`.
+
+## Install
+
+```bash
+host/keybeacon-widget/install.sh
+```
+
+This creates a venv in `~/.local/share/keybeacon`, installs and starts the
+`keybeacon-daemon` user service, and installs the `org.bek.keybeacon` widget.
+Then right-click your panel → **Add Widgets** → **KeyBeacon**.
+
+## Verify
+
+```bash
+~/.local/share/keybeacon/venv/bin/keybeacon-daemon --probe
+journalctl --user -u keybeacon-daemon -f
+```
+
+`--probe` prints one line per state change (`layer=… name="…" mods=0x… left=…
+right=… link=…`). The daemon discovers the keyboard through BlueZ; a connected
+BLE keyboard stops advertising, so no scanning is involved.
+
+## Widget settings
+
+Right-click the widget → **Configure KeyBeacon**:
+
+- **Show modifiers in the panel** — off by default (home-row mods flicker).
+- **Ignore the auto-mouse layer (4)** — on by default; the trackball activates
+  layer 4 on every movement for 700 ms.
+- **Show battery in the panel** — off by default.
+
+## Troubleshooting
+
+- **Grey dot / "offline"** — the daemon is not running, or the keyboard is not
+  connected to this computer. Check `systemctl --user status keybeacon-daemon`.
+- **Wrong half's battery** — the daemon defaults to `--central-side right` (RoBa's
+  central is the right half). For another board pass `--central-side left` in
+  `~/.config/systemd/user/keybeacon-daemon.service`.
+- **No layer names** — add `label = "NAME";` to the layer node in
+  `config/roBa.keymap` and reflash.
+- **AA5/AA6 absent** — intentional: the KBP 1.3 keymap characteristics are
+  disabled, this widget does not read them.
+
+## Uninstall
+
+```bash
+host/keybeacon-widget/uninstall.sh
+```
+
+## Layout
+
+```
+daemon/    Python package (decoders, BlueZ discovery, BLE link, D-Bus service)
+plasmoid/  Plasma 6 applet (pure QML)
+systemd/   user unit
+```
+
+Tests: `cd daemon && .venv/bin/pytest -q`

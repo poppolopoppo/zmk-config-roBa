@@ -4,6 +4,7 @@ keybeacon_daemon/__main__.py
 keybeacon_daemon/discovery.py
 keybeacon_daemon/kbp.py
 keybeacon_daemon/link.py
+keybeacon_daemon/service.py
 keybeacon_daemon.egg-info/PKG-INFO
 keybeacon_daemon.egg-info/SOURCES.txt
 keybeacon_daemon.egg-info/dependency_links.txt
@@ -13,3 +14,4 @@ keybeacon_daemon.egg-info/top_level.txt
 tests/test_discovery.py
 tests/test_kbp.py
 tests/test_link.py
+tests/test_service.py

@@ -194,9 +194,28 @@ class BlueZGattClient:
                     logger.exception("notification handler failed")
         return False
 
+    async def _add_match_rule(self) -> None:
+        rule = (
+            "type='signal',interface='org.freedesktop.DBus.Properties',"
+            "member='PropertiesChanged'"
+        )
+        reply = await self._bus.call(
+            Message(
+                destination="org.freedesktop.DBus",
+                path="/org/freedesktop/DBus",
+                interface="org.freedesktop.DBus",
+                member="AddMatch",
+                signature="s",
+                body=[rule],
+            )
+        )
+        if reply.message_type == MessageType.ERROR:
+            raise BleakError(f"AddMatch failed: {reply.error_name}")
+
     async def connect(self, timeout_s: float = 10.0) -> None:
         self._bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
         self._bus.add_message_handler(self._on_message)
+        await self._add_match_rule()
 
         deadline = asyncio.get_running_loop().time() + timeout_s
         try:

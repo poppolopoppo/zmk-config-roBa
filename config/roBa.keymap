@@ -1655,6 +1655,7 @@
         compatible = "zmk,keymap";
 
         default_layer {
+            label = "BASE";
             bindings = <
 &kp Q                     &kp W         &kp E         &kp R  &kp T                                                                &kp Y        &kp U          &lt_scroll 5 I  &kp O         &kp P
 &kp A                     &kp S         &kp D         &kp F  &kp G  &mc_screenshot                     &kp MINUS                   &kp H        &hm_r RCTRL J  &kp K           &hm_r RALT L  &kp SQT
@@ -1666,6 +1667,7 @@
         };
 
         FUNCTION {
+            label = "FUNCTION";
             bindings = <
 &trans  &trans  &trans  &trans  &trans                       &kp F1  &kp F2  &kp F3  &kp F4  &kp F5
 &trans  &trans  &trans  &trans  &trans  &trans      &kp F13  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10
@@ -1677,6 +1679,7 @@
         };
 
         NUM {
+            label = "NUM";
             bindings = <
 &kp MINUS          &kp N7  &kp N8  &kp N9  &kp PLUS                                          &kp CARET         &kp AMPERSAND      &kp TILDE       &kp LEFT_PARENTHESIS  &kp RIGHT_PARENTHESIS
 &kp SLASH          &kp N4  &kp N5  &kp N6  &kp ASTERISK  &kp LC(LA(N0))      &kp UNDERSCORE  &kp EXCLAMATION   &kp AT_SIGN        &kp HASH        &kp DOLLAR            &kp PERCENT
@@ -1688,6 +1691,7 @@
         };
 
         ARROW {
+            label = "ARROW";
             bindings = <
 &kp ESCAPE      &mc_undo            &kp LA(UP_ARROW)    &mc_redo             &mc_cut                                   &mc_save_all  &kp LS(TAB)  &kp UP    &kp TAB    &kp BACKSPACE
 &kp TAB         &kp LA(LEFT_ARROW)  &kp LA(DOWN_ARROW)  &kp LA(RIGHT_ARROW)  &mc_copy   &trans          &kp PAGE_UP    &kp HOME      &kp LEFT     &kp DOWN  &kp RIGHT  &kp END
@@ -1699,6 +1703,7 @@
         };
 
         MOUSE {
+            label = "MOUSE";
             bindings = <
 &trans  &trans  &trans  &trans  &trans                      &trans  &trans    &trans    &trans    &trans
 &trans  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &mkp MB1  &mkp MB3  &mkp MB2  &trans
@@ -1708,6 +1713,7 @@
         };
 
         SCROLL {
+            label = "SCROLL";
             bindings = <
 &trans  &trans  &trans  &trans  &trans                        &trans    &trans  &trans  &trans  &trans
 &trans  &trans  &trans  &trans  &trans  &trans      &trans    &trans    &trans  &trans  &trans  &trans
@@ -1717,6 +1723,7 @@
         };
 
         SERVICE {
+            label = "SERVICE";
             bindings = <
 &mc_task_manager       &kp LS(LC(LG(P)))     &trans                &trans                &host_os ROBA_OS_TOGGLE                                                           &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
 &kp LC(LS(A))         &kp C_PREV            &kp C_PLAY_PAUSE      &kp C_NEXT            &trans                &bootloader               &kp KP_NUMLOCK   &trans        &trans        &mc_clipboard_history        &trans        &trans
@@ -1726,6 +1733,7 @@
         };
 
         SNIPE {
+            label = "SNIPE";
             bindings = <
 &trans  &trans  &trans  &trans  &trans                        &trans    &trans    &trans    &trans    &trans
 &trans  &trans  &trans  &trans  &trans  &trans      &trans    &trans    &mkp MB1  &mkp MB3  &mkp MB2  &trans
@@ -1735,6 +1743,7 @@
         };
 
         GAMING {
+            label = "GAMING";
             bindings = <
 &kp ESCAPE  &kp N1          &kp N2  &kp N3  &kp N4                           &kp N5     &kp N6  &kp N7  &kp N8    &kp N9
 &kp TAB     &kp Q           &kp W   &kp E   &kp R   &kp T          &kp Y     &kp U      &kp I   &kp O   &kp P     &kp LBKT
@@ -1748,6 +1757,7 @@
         // ACCENTS: SERVICE+T toggles Linux / Windows; Linux is selected at boot.
         // Linux Compose needs compose:menu; Windows needs NumLock ON.
         ACCENTS {
+            label = "ACCENTS";
             bindings = <
 &ac_acir  &ac_egrv  &ac_eacu  &ac_ecir  &trans                        &ac_euro  &ac_ugrv  &ac_icir  &ac_ocir  &ac_oe
 &ac_agrv  &trans    &trans    &trans    &trans    &trans      &trans    &ac_ucir  &trans    &ac_itrm  &trans    &trans

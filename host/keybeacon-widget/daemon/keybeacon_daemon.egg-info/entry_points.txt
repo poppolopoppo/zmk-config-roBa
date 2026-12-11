@@ -1,0 +1,2 @@
+[console_scripts]
+keybeacon-daemon = keybeacon_daemon.__main__:main

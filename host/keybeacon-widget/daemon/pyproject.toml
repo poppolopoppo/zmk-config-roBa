@@ -8,6 +8,9 @@ dependencies = ["bleak>=3.1", "dbus-fast>=5.2"]
 [project.optional-dependencies]
 dev = ["pytest>=9"]
 
+[project.scripts]
+keybeacon-daemon = "keybeacon_daemon.__main__:main"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

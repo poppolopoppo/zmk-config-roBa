@@ -1,6 +1,6 @@
 layout: {zmk_keyboard: roBa}
 layers:
-  default:
+  BASE:
   - Q
   - W
   - E
@@ -147,7 +147,7 @@ layers:
   - Alt+LEFT ARROW
   - Alt+DOWN ARROW
   - Alt+RIGHT ARROW
-  - {t: Copy, s: 'Term Copy'}
+  - {t: Copy, s: Term Copy}
   - {t: ▽, type: trans}
   - PAGE UP
   - HOME
@@ -159,7 +159,7 @@ layers:
   - Gui+LEFT ARROW
   - Gui+TAB
   - Gui+RIGHT ARROW
-  - {t: Paste, s: 'Term Paste'}
+  - {t: Paste, s: Term Paste}
   - '&mc_selall'
   - PAGE DOWN
   - {t: ▽, type: trans}
@@ -443,10 +443,10 @@ layers:
 combos:
 - p: [11, 12]
   k: TAB
-  l: [default]
+  l: [BASE]
 - p: [12, 13]
   k: Sft+TAB
-  l: [default]
+  l: [BASE]
 - p: [20, 21]
   k: '"'
 - p: [18, 19]
@@ -455,7 +455,7 @@ combos:
   k: '&mkp MB2'
 - p: [24, 25]
   k: '='
-  l: [default, NUM]
+  l: [BASE, NUM]
 - p: [34, 42]
   k: Ctl+Alt+DELETE
 - p: [0, 1, 8, 9]

@@ -75,6 +75,18 @@ Right-click the widget → **Configure KeyBeacon**:
 host/keybeacon-widget/uninstall.sh
 ```
 
+## Verified on
+
+2026-12-12, KDE Plasma 6.8.3 (Wayland), RoBa right half (`roBa_R`) with
+`zmk-keybeacon v1.4.4`, keyboard `pOpPolLoPpoBa`:
+
+- AA0–AA4 present, AA5/AA6 absent (`CONFIG_ZMK_KEYBEACON_KEYMAP=n`).
+- Layer notifications observed live: `BASE ↔ MOUSE ↔ SCROLL`.
+- Widget updates in the panel (verified by screenshots across layer changes).
+- Per-half battery matches BlueZ: left 90%, right 93%.
+- Link context `here` with the active profile slot.
+- Daemon restart re-reads and re-subscribes without a desktop restart.
+
 ## Layout
 
 ```

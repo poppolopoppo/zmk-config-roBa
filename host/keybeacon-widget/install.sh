@@ -16,7 +16,8 @@ python3 -m venv "$VENV"
 echo "==> systemd user unit"
 install -Dm644 "$HERE/systemd/keybeacon-daemon.service" "$UNIT_DIR/keybeacon-daemon.service"
 systemctl --user daemon-reload
-systemctl --user enable --now keybeacon-daemon.service
+systemctl --user enable keybeacon-daemon.service
+systemctl --user restart keybeacon-daemon.service
 
 echo "==> Plasma widget"
 if kpackagetool6 -t Plasma/Applet -l | grep -qx "$PLASMOID_ID"; then

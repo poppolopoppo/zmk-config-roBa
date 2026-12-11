@@ -214,10 +214,16 @@ class KeyBeaconService(ServiceInterface):
         return []
 
 
+async def start_service(bus: MessageBus, service: KeyBeaconService) -> None:
+    """Export the service and publish an authoritative offline snapshot."""
+    await service.export(bus)
+    service.update(None)
+
+
 async def run_service(central_side: str, address: str | None) -> None:
     bus = await MessageBus(bus_type=BusType.SESSION).connect()
     service = KeyBeaconService()
-    await service.export(bus)
+    await start_service(bus, service)
     logger.info("exported %s on the session bus", SERVICE)
 
     link = KeyboardLink(

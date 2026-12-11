@@ -85,7 +85,10 @@ host/keybeacon-widget/uninstall.sh
 - Widget updates in the panel (verified by screenshots across layer changes).
 - Per-half battery matches BlueZ: left 90%, right 93%.
 - Link context `here` with the active profile slot.
-- Daemon restart re-reads and re-subscribes without a desktop restart.
+- Link loss publishes `Connected=false` and clears the layer immediately; the link
+  recovers without a daemon restart when the keyboard reconnects.
+- A daemon restart while the keyboard is absent publishes the offline snapshot at
+  startup; reinstalling (`install.sh`) restarts the daemon.
 
 ## Layout
 

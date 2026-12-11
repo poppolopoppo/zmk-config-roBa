@@ -12,7 +12,9 @@ from .kbp import KbpState
 logger = logging.getLogger("keybeacon")
 
 
-def _probe_line(state: KbpState) -> str:
+def _probe_line(state: KbpState | None) -> str:
+    if state is None:
+        return 'layer=- name="offline"'
     physical = state.physical
     left = physical.battery_left if physical else -1
     right = physical.battery_right if physical else -1

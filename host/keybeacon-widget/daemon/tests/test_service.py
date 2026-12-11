@@ -35,3 +35,29 @@ def test_service_update_exposes_new_values():
     svc.update(None)
     assert svc.snapshot()["Connected"] is False
     assert svc.snapshot()["LayerName"] == ""
+
+
+def test_start_service_publishes_offline_state():
+    import asyncio
+
+    from dbus_fast import RequestNameReply
+
+    from keybeacon_daemon.service import start_service
+
+    class FakeBus:
+        def __init__(self):
+            self.exported = []
+
+        def export(self, path, obj):
+            self.exported.append(path)
+
+        async def request_name(self, name):
+            return RequestNameReply.PRIMARY_OWNER
+
+    svc = KeyBeaconService()
+    svc.update(STATE)
+    assert svc.snapshot()["Connected"] is True
+
+    asyncio.run(start_service(FakeBus(), svc))
+    assert svc.snapshot()["Connected"] is False
+    assert svc.snapshot()["LayerName"] == ""

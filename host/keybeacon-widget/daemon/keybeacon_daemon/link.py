@@ -27,7 +27,7 @@ AA2 = "aa440aa2-f5ed-4c48-84a1-8062d20d3d55"
 AA3 = "aa440aa3-f5ed-4c48-84a1-8062d20d3d55"
 AA4 = "aa440aa4-f5ed-4c48-84a1-8062d20d3d55"
 
-StateHandler = Callable[[KbpState], None]
+StateHandler = Callable[[KbpState | None], None]
 
 
 def _value(value: Any) -> Any:
@@ -174,11 +174,19 @@ class BlueZGattClient:
         return reply.body[0]
 
     def _on_message(self, message) -> bool:
+        if message.message_type != MessageType.SIGNAL:
+            return False
+
         if (
-            message.message_type != MessageType.SIGNAL
-            or message.member != "PropertiesChanged"
-            or message.path is None
+            message.member == "InterfacesRemoved"
+            and message.interface == "org.freedesktop.DBus.ObjectManager"
         ):
+            removed = message.body[0] if message.body else []
+            if self._device_path is not None and self._device_path in removed:
+                self._disconnected.set()
+            return False
+
+        if message.member != "PropertiesChanged" or message.path is None:
             return False
         interface, changed = message.body[0], message.body[1]
 
@@ -195,22 +203,25 @@ class BlueZGattClient:
         return False
 
     async def _add_match_rule(self) -> None:
-        rule = (
+        rules = (
             "type='signal',interface='org.freedesktop.DBus.Properties',"
-            "member='PropertiesChanged'"
+            "member='PropertiesChanged'",
+            "type='signal',interface='org.freedesktop.DBus.ObjectManager',"
+            "member='InterfacesRemoved'",
         )
-        reply = await self._bus.call(
-            Message(
-                destination="org.freedesktop.DBus",
-                path="/org/freedesktop/DBus",
-                interface="org.freedesktop.DBus",
-                member="AddMatch",
-                signature="s",
-                body=[rule],
+        for rule in rules:
+            reply = await self._bus.call(
+                Message(
+                    destination="org.freedesktop.DBus",
+                    path="/org/freedesktop/DBus",
+                    interface="org.freedesktop.DBus",
+                    member="AddMatch",
+                    signature="s",
+                    body=[rule],
+                )
             )
-        )
-        if reply.message_type == MessageType.ERROR:
-            raise BleakError(f"AddMatch failed: {reply.error_name}")
+            if reply.message_type == MessageType.ERROR:
+                raise BleakError(f"AddMatch failed: {reply.error_name}")
 
     async def connect(self, timeout_s: float = 10.0) -> None:
         self._bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
@@ -290,8 +301,33 @@ class BlueZGattClient:
         await self._call(path, "org.bluez.GattCharacteristic1", "StartNotify")
         self._notify[path] = callback
 
-    async def wait_disconnected(self) -> None:
-        await self._disconnected.wait()
+    async def wait_disconnected(self, check_s: float = 5.0) -> None:
+        """Wait until the device disconnects, disappears, or the bus dies."""
+        while True:
+            try:
+                await asyncio.wait_for(self._disconnected.wait(), timeout=check_s)
+                return
+            except asyncio.TimeoutError:
+                if not await self._still_connected():
+                    return
+
+    async def _still_connected(self) -> bool:
+        if self._bus is None or self._device_path is None:
+            return False
+        try:
+            reply = await asyncio.wait_for(
+                self._call(
+                    self._device_path,
+                    "org.freedesktop.DBus.Properties",
+                    "Get",
+                    "ss",
+                    ["org.bluez.Device1", "Connected"],
+                ),
+                timeout=5.0,
+            )
+        except Exception:
+            return False
+        return bool(_value(reply.body[0]))
 
 
 class KeyboardLink:
@@ -321,6 +357,7 @@ class KeyboardLink:
         delay = 1.0
         while True:
             client = None
+            published = False
             try:
                 address, name = await self._resolve()
                 if not address:
@@ -337,6 +374,7 @@ class KeyboardLink:
                 logger.info("connected to %s", address)
                 state = await open_keyboard(client, self.central_side, self.on_state)
                 self.on_state(state)
+                published = True
                 await client.wait_disconnected()
                 logger.info("disconnected from %s", address)
             except asyncio.CancelledError:
@@ -348,3 +386,5 @@ class KeyboardLink:
             finally:
                 if client is not None:
                     await client.disconnect()
+                if published:
+                    self.on_state(None)

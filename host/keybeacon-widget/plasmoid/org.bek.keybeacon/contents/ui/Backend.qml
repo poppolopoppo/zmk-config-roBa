@@ -4,8 +4,9 @@ import org.kde.plasma.workspace.dbus as DBus
 QtObject {
     id: backend
 
-    // A plain object copy, reassigned on every PropertiesChanged. Binding
-    // directly to remote.properties is not reliably reactive in QML.
+    // Snapshot of the remote properties, refreshed on every PropertiesChanged.
+    // The QML D-Bus map wraps 'u'/'s' values in type objects, so reads go
+    // through the unwrap helpers below.
     property var values: ({})
     property var remote: DBus.Properties {
         busType: DBus.BusType.Session
@@ -20,12 +21,50 @@ QtObject {
         backend.values = Object.assign({}, backend.remote.properties);
     }
 
-    Component.onCompleted: refresh()
+    function unwrap(value) {
+        if (value !== null && typeof value === "object" && value.value !== undefined)
+            return value.value;
+        return value;
+    }
+    function flag(key) {
+        return backend.unwrap(backend.values[key]) === true;
+    }
+    function num(key, fallback) {
+        const value = backend.unwrap(backend.values[key]);
+        return typeof value === "number" ? value : fallback;
+    }
+    function str(key, fallback) {
+        const value = backend.unwrap(backend.values[key]);
+        return typeof value === "string" ? value : fallback;
+    }
 
-    readonly property var p: values
-    readonly property bool online: p["Connected"] === true
-    readonly property int layerIndex: p["LayerIndex"] !== undefined ? p["LayerIndex"] : -1
-    readonly property string rawLayerName: p["LayerName"] !== undefined ? p["LayerName"] : ""
+    Component.onCompleted: {
+        backend.remote.updateAll();
+        backend.initialRefresh.start();
+    }
+
+    // updateAll() is asynchronous and does not emit PropertiesChanged when the
+    // state is unchanged, so take one snapshot after it has completed.
+    property var initialRefresh: Timer {
+        interval: 800
+        repeat: false
+        onTriggered: backend.refresh()
+    }
+
+    // While offline (daemon stopped or started after the applet), retry.
+    property var retry: Timer {
+        interval: 2500
+        running: !backend.online
+        repeat: true
+        onTriggered: {
+            backend.remote.updateAll();
+            backend.refresh();
+        }
+    }
+
+    readonly property bool online: backend.flag("Connected")
+    readonly property int layerIndex: backend.num("LayerIndex", -1)
+    readonly property string rawLayerName: backend.str("LayerName", "")
     readonly property string layerName: {
         if (!online)
             return "—";
@@ -39,25 +78,24 @@ QtObject {
     onLayerNameChanged: if (online && layerIndex !== 4) lastMeaningfulLayer = layerName
     readonly property string compactLayerName: (online && ignoreAutoMouse && layerIndex === 4) ? lastMeaningfulLayer : layerName
 
-    readonly property bool shift: p["Shift"] === true
-    readonly property bool ctrl: p["Ctrl"] === true
-    readonly property bool alt: p["Alt"] === true
-    readonly property bool gui: p["Gui"] === true
-    readonly property int batteryLeft: p["BatteryLeft"] !== undefined ? p["BatteryLeft"] : -1
-    readonly property int batteryRight: p["BatteryRight"] !== undefined ? p["BatteryRight"] : -1
-    readonly property string linkContext: p["LinkContext"] !== undefined ? p["LinkContext"] : "unknown"
-    readonly property int profile: p["Profile"] !== undefined ? p["Profile"] : 0
-    readonly property int profileMax: p["ProfileMax"] !== undefined ? p["ProfileMax"] : 0
-    readonly property bool profileOpen: p["ProfileOpen"] === true
-    readonly property string output: p["Output"] !== undefined ? p["Output"] : "unknown"
-    readonly property bool splitLeft: p["SplitLeftOnline"] === true
-    readonly property bool splitRight: p["SplitRightOnline"] === true
-    readonly property bool chargingLeft: p["ChargingLeft"] === true
-    readonly property bool chargingRight: p["ChargingRight"] === true
-    readonly property string deviceName: p["DeviceName"] !== undefined && p["DeviceName"] !== "" ? p["DeviceName"] : "Keyboard"
+    readonly property bool shift: backend.flag("Shift")
+    readonly property bool ctrl: backend.flag("Ctrl")
+    readonly property bool alt: backend.flag("Alt")
+    readonly property bool gui: backend.flag("Gui")
+    readonly property int batteryLeft: backend.num("BatteryLeft", -1)
+    readonly property int batteryRight: backend.num("BatteryRight", -1)
+    readonly property string linkContext: backend.str("LinkContext", "unknown")
+    readonly property int profile: backend.num("Profile", 0)
+    readonly property int profileMax: backend.num("ProfileMax", 0)
+    readonly property bool profileOpen: backend.flag("ProfileOpen")
+    readonly property string output: backend.str("Output", "unknown")
+    readonly property bool splitLeft: backend.flag("SplitLeftOnline")
+    readonly property bool splitRight: backend.flag("SplitRightOnline")
+    readonly property bool chargingLeft: backend.flag("ChargingLeft")
+    readonly property bool chargingRight: backend.flag("ChargingRight")
+    readonly property string deviceName: backend.str("DeviceName", "") !== "" ? backend.str("DeviceName", "") : "Keyboard"
 
-    // Safety net if a PropertiesChanged burst is missed: the daemon also
-    // emits StateChanged, which forces a full property refresh.
+    // Safety net: the daemon also emits StateChanged after each update.
     property var watcher: DBus.SignalWatcher {
         busType: DBus.BusType.Session
         service: "org.bek.KeyBeacon"

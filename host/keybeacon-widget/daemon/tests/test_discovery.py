@@ -80,3 +80,16 @@ def test_falls_back_to_alias_then_empty_name():
     assert find_keyboard_with_name(o) == ("AA:BB:CC:DD:EE:FF", "Keyboard")
     del o[DEV]["org.bluez.Device1"]["Alias"]
     assert find_keyboard_with_name(o) == ("AA:BB:CC:DD:EE:FF", "")
+
+
+def test_unwraps_dbus_variant_values():
+    from dbus_fast.signature import Variant
+
+    o = objects()
+    device = o[DEV]["org.bluez.Device1"]
+    for key, value in list(device.items()):
+        device[key] = Variant("b" if isinstance(value, bool) else "s", value)
+    service = o[DEV + "/service0030"]["org.bluez.GattService1"]
+    service["UUID"] = Variant("s", service["UUID"])
+
+    assert find_keyboard(o) == "AA:BB:CC:DD:EE:FF"

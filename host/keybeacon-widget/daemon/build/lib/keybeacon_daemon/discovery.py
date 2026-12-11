@@ -12,10 +12,16 @@ from typing import Any
 
 from dbus_fast import BusType, Message, MessageType
 from dbus_fast.aio import MessageBus
+from dbus_fast.signature import Variant
 
 KBP_SERVICE_UUID = "aa440aa0-f5ed-4c48-84a1-8062d20d3d55"
 
 Objects = dict[str, dict[str, dict[str, Any]]]
+
+
+def _value(value: Any) -> Any:
+    """Unwrap dbus-fast Variants (GetManagedObjects returns a{oa{sa{sv}}})."""
+    return value.value if isinstance(value, Variant) else value
 
 
 def _candidates(objects: Objects, service_uuid: str) -> list[tuple[str, str]]:
@@ -24,7 +30,9 @@ def _candidates(objects: Objects, service_uuid: str) -> list[tuple[str, str]]:
 
     for path, interfaces in objects.items():
         device = interfaces.get("org.bluez.Device1")
-        if not device or not device.get("Connected") or not device.get("ServicesResolved"):
+        if not device:
+            continue
+        if not _value(device.get("Connected")) or not _value(device.get("ServicesResolved")):
             continue
 
         prefix = path + "/"
@@ -32,10 +40,10 @@ def _candidates(objects: Objects, service_uuid: str) -> list[tuple[str, str]]:
             if not other_path.startswith(prefix):
                 continue
             service = other.get("org.bluez.GattService1")
-            if service and str(service.get("UUID", "")).lower() == wanted:
-                address = device.get("Address")
+            if service and str(_value(service.get("UUID", ""))).lower() == wanted:
+                address = _value(device.get("Address"))
                 if address:
-                    name = device.get("Name") or device.get("Alias") or ""
+                    name = _value(device.get("Name")) or _value(device.get("Alias")) or ""
                     found.append((str(address), str(name)))
                 break
 

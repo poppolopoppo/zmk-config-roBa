@@ -60,3 +60,40 @@ def test_notification_burst_last_state_wins():
         client.notify[AA1](None, b"\x00\x00" + name)
     assert seen[-1].status.display_name() == "BASE"
     assert len(seen) == 4
+
+
+def test_characteristic_paths_maps_kbp_characteristics():
+    from dbus_fast.signature import Variant
+
+    from keybeacon_daemon.link import AA0, characteristic_paths
+
+    dev = "/org/bluez/hci0/dev_AA_BB"
+    svc = dev + "/service0035"
+    hid = dev + "/service0022"
+    objs = {
+        dev: {
+            "org.bluez.Device1": {
+                "Address": Variant("s", "AA:BB"),
+                "Connected": Variant("b", True),
+                "ServicesResolved": Variant("b", True),
+            }
+        },
+        svc: {"org.bluez.GattService1": {"UUID": Variant("s", AA0)}},
+        svc + "/char0036": {
+            "org.bluez.GattCharacteristic1": {
+                "UUID": Variant("s", AA1),
+                "Service": Variant("o", svc),
+            }
+        },
+        hid: {"org.bluez.GattService1": {"UUID": Variant("s", "00001812-0000-1000-8000-00805f9b34fb")}},
+        hid + "/char0027": {
+            "org.bluez.GattCharacteristic1": {
+                "UUID": Variant("s", "00002a4d-0000-1000-8000-00805f9b34fb"),
+                "Service": Variant("o", hid),
+            }
+        },
+    }
+
+    paths = characteristic_paths(objs, "AA:BB")
+    assert paths[AA1] == svc + "/char0036"
+    assert len(paths) == 1

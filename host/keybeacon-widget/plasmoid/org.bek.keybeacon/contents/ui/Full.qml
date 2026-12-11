@@ -135,7 +135,7 @@ ColumnLayout {
     ColumnLayout {
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
-        visible: root.backend && root.backend.online
+        visible: root.backend ? root.backend.online : false
 
         RowLayout {
             Layout.topMargin: Kirigami.Units.smallSpacing
@@ -158,22 +158,22 @@ ColumnLayout {
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
 
-            ModChip { glyph: "⇧"; active: root.backend && root.backend.shift }
-            ModChip { glyph: "⌃"; active: root.backend && root.backend.ctrl }
-            ModChip { glyph: "⌥"; active: root.backend && root.backend.alt }
-            ModChip { glyph: "⌘"; active: root.backend && root.backend.gui }
+            ModChip { glyph: "⇧"; active: root.backend ? root.backend.shift : false }
+            ModChip { glyph: "⌃"; active: root.backend ? root.backend.ctrl : false }
+            ModChip { glyph: "⌥"; active: root.backend ? root.backend.alt : false }
+            ModChip { glyph: "⌘"; active: root.backend ? root.backend.gui : false }
             Item { Layout.fillWidth: true }
         }
 
         BatteryRow {
             label: i18n("Left")
             value: root.backend ? root.backend.batteryLeft : -1
-            charging: root.backend && root.backend.chargingLeft
+            charging: root.backend ? root.backend.chargingLeft : false
         }
         BatteryRow {
             label: i18n("Right")
             value: root.backend ? root.backend.batteryRight : -1
-            charging: root.backend && root.backend.chargingRight
+            charging: root.backend ? root.backend.chargingRight : false
         }
 
         InfoRow {

@@ -4,10 +4,16 @@ import org.kde.plasma.plasmoid
 PlasmoidItem {
     id: root
 
+    // Property-bound, not a child item: PlasmoidItem does not reliably
+    // instantiate non-visual children, which left `backend` undefined.
+    property var backend: Backend {
+        ignoreAutoMouse: Plasmoid.configuration.ignoreAutoMouseLayer
+    }
+
     Plasmoid.title: "KeyBeacon"
-    toolTipMainText: backend.deviceName
+    toolTipMainText: backend ? backend.deviceName : "KeyBeacon"
     toolTipSubText: {
-        if (!backend.online)
+        if (!backend || !backend.online)
             return i18n("Keyboard offline");
         let parts = [backend.layerName, backend.output];
         if (backend.linkContext === "here")
@@ -18,17 +24,12 @@ PlasmoidItem {
     }
 
     compactRepresentation: Compact {
-        backend: backend
+        backend: root.backend
         showModifiers: Plasmoid.configuration.showModifiersInCompact
         showBattery: Plasmoid.configuration.showBatteryInCompact
     }
 
     fullRepresentation: Full {
-        backend: backend
-    }
-
-    Backend {
-        id: backend
-        ignoreAutoMouse: Plasmoid.configuration.ignoreAutoMouseLayer
+        backend: root.backend
     }
 }

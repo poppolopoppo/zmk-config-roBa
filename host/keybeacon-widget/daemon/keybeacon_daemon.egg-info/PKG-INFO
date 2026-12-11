@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: keybeacon-daemon
+Version: 0.1.0
+Summary: KeyBeacon KBP BLE daemon for a Plasma widget
+Requires-Python: >=3.11
+Requires-Dist: bleak>=3.1
+Requires-Dist: dbus-fast>=5.2
+Provides-Extra: dev
+Requires-Dist: pytest>=9; extra == "dev"

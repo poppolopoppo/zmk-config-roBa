@@ -47,6 +47,7 @@ class Connectivity:
     output: str
     left_charging: bool
     right_charging: bool
+    capabilities: int
 
 
 @dataclass(frozen=True)
@@ -137,6 +138,7 @@ def decode_connectivity(payload: bytes) -> Connectivity:
         output=_OUTPUTS.get(payload[5], "unknown") if has_output else "unknown",
         left_charging=bool(charging & 0x01) if has_left_charging else False,
         right_charging=bool(charging & 0x02) if has_right_charging else False,
+        capabilities=caps,
     )
 
 

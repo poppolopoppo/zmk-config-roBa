@@ -67,3 +67,11 @@ feature to be enabled (Klipper on KDE or clipboard history on Windows).
 The screenshot key stays at its existing position; SERVICE+T selects its
 Linux or Windows sequence. The Linux sequence uses Spectacle's configured
 region-capture action. No KRunner binding is added.
+
+## Desktop widget (Linux/KDE)
+
+KeyBeacon exposes the active layer, modifiers, per-half battery and host link
+over BLE to a KDE Plasma panel widget. The firmware side lives in this repo
+(`config/west.yml`, `roBa_R.conf`); the host daemon, widget, installer and
+multi-machine deployment notes are in
+[host/keybeacon-widget/README.md](host/keybeacon-widget/README.md).

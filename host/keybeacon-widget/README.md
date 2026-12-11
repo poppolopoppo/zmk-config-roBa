@@ -27,6 +27,39 @@ cp roBa_R/zephyr/zmk.uf2 /run/media/$USER/XIAO-SENSE/
 Layer names come from the `label` properties in `config/roBa.keymap`
 (`BASE`, `FUNCTION`, `NUM`, …). Without a label the widget falls back to `L<n>`.
 
+## Deploy on another machine
+
+The firmware lives on the keyboard, so another computer only needs the host
+side. On each Linux/KDE machine where you want the panel:
+
+1. **Requirements**: KDE Plasma 6.8 or newer, BlueZ, Python 3.11+,
+   `kpackagetool6` and a running systemd user session. No root is needed.
+2. **Get this repository** at the branch/tag you want (or copy just
+   `host/keybeacon-widget/`).
+3. **Pair the keyboard** with that computer over Bluetooth as a normal BLE HID
+   (use one of the keyboard's profile slots). No firmware work is required.
+4. **Install**:
+   ```bash
+   host/keybeacon-widget/install.sh
+   ```
+   This creates `~/.local/share/keybeacon/venv`, installs and starts the
+   `keybeacon-daemon` user service, and installs the `org.bek.keybeacon` widget.
+5. **Add the widget**: right-click the panel → **Add Widgets** → **KeyBeacon**.
+6. **Verify**: `~/.local/share/keybeacon/venv/bin/keybeacon-daemon --probe`
+   should print `layer=… name="…"`.
+
+Notes for multi-machine use:
+
+- The daemon finds the keyboard by its BLE service UUID among the devices that
+  computer is already connected to; no address or MAC configuration is needed.
+  If several KBP keyboards are connected at once, pin one with `--address` in
+  `~/.config/systemd/user/keybeacon-daemon.service`.
+- The install is per user (`~/.local/share/keybeacon`); repeat it for each user
+  account that should see the widget.
+- **Upgrade** by pulling the repository and re-running `install.sh` — it
+  reinstalls the daemon and restarts it.
+- **Uninstall** with `host/keybeacon-widget/uninstall.sh`.
+
 ## Install
 
 ```bash

@@ -18,6 +18,7 @@ keymap-drawer configuration, tests, and the Linux/KDE KeyBeacon widget stack.
 | `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` |
 | `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` |
 | `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` |
+| `nanopb` | `7307ce399b81ddcb3c3a5dc862c52d4754328d38` |
 | `zmk-keybeacon` (`v1.4.4`) | `2082ac9366de6baf30065e45351700aee4f8dfbc` |
 
 The ZMK pin is inside KeyBeacon `v1.4.4`'s verified known-good `main` range.
@@ -47,7 +48,7 @@ processor layers refer to 4/5/7):
 
 | # | Layer | Access / purpose |
 | --- | --- | --- |
-| 0 | `BASE` | QWERTY, layer access, screenshot/macros, scroll hold on `I`, right-hand holds (`J` RCtrl, `L` RAlt, `Z` LShift, `/` RShift) |
+| 0 | `BASE` | QWERTY, layer access, screenshot/macros, scroll hold on `I`, modifier holds (`J` RCtrl, `L` RAlt, `Z` LShift, `/` RShift) |
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
 | 2 | `NUM` | Numpad + symbols; thumb is smart-NUM: hold layer 2, tap num-word auto-layer, double-tap sticky layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 15 is an Alt-Tab swapper (the screenshot key on BASE) |

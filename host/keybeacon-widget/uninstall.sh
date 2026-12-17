@@ -9,9 +9,8 @@ for id in org.bek.keybeacon org.bek.eeprofile; do
     kpackagetool6 -t Plasma/Applet -r "$id" 2>/dev/null || true
 done
 plasma="${XDG_DATA_HOME:-$HOME/.local/share}/plasma"
-if [[ ! -d "$plasma/plasmoids/org.bek.eeprofile" && ! -d "$plasma/plasmoids/org.bek.keybeacon" ]]; then
-    rm -f "$plasma/org/bek/desktop/"{libbekdesktop.so,qmldir}
-fi
+rm -rf "$plasma/plasmoids/org.bek.keybeacon" "$plasma/plasmoids/org.bek.eeprofile"
+rm -f "$plasma/org/bek/desktop/"{libbekdesktop.so,qmldir}
 rm -rf "$HOME/.local/share/keybeacon"
 
 echo "KeyBeacon daemon and widgets removed."

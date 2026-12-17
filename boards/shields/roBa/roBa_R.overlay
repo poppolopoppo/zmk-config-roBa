@@ -17,25 +17,22 @@
             ;
 };
 
-/ {
-    // Input listeners: base = normal move + AutoMouse layer 4;
-    // scroller/sniper overrides intentionally omit process-next so the
-    // base temp-layer chain does not also run while scrolling/sniping.
-    trackball_listener: trackball_listener {
-        status = "okay";
-        compatible = "zmk,input-listener";
-        device = <&trackball>;
-        input-processors = <&zip_temp_layer 4 700>;
+// Input listeners: base = normal move + AutoMouse layer 4;
+// scroller/sniper overrides intentionally omit process-next so the
+// base temp-layer chain does not also run while scrolling/sniping.
+&trackball_listener {
+    status = "okay";
+    device = <&trackball>;
+    input-processors = <&zip_temp_layer 4 700>;
 
-        scroller: scroller {
-            layers = <5>;
-            input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;
-        };
+    scroller: scroller {
+        layers = <5>;
+        input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;
+    };
 
-        sniper: sniper {
-            layers = <7>;
-            input-processors = <&zip_xy_scaler 3 8>;
-        };
+    sniper: sniper {
+        layers = <7>;
+        input-processors = <&zip_xy_scaler 3 8>;
     };
 };
 

@@ -1,4 +1,5 @@
 """Firmware configuration, keymap layout and native host-OS behavior tests."""
+import os
 from pathlib import Path
 import re
 import shutil
@@ -155,6 +156,8 @@ class HostOsTests(unittest.TestCase):
     def test_runtime_dispatch(self):
         compiler = shutil.which("cc")
         if not compiler:
+            if os.environ.get("CI"):
+                self.fail("C compiler unavailable in CI")
             self.skipTest("C compiler unavailable")
         stub = r'''
 #pragma once
@@ -174,7 +177,7 @@ class HostOsTests(unittest.TestCase):
 #define DT_INST_FOREACH_STATUS_OKAY(f) CAT(INSTANCES_,DT_DRV_COMPAT)(f)
 #define DT_INST_PROP_LEN(n,p) 2
 #define DT_INST_PHANDLE_BY_IDX(n,p,i) ((i) == 0 ? "linux" : "windows")
-#define DT_INST_PHANDLE(n,p) "uc"
+#define DT_INST_PHANDLE(n,p) "unicode"
 #define DT_INST_PROP_OR(n,p,d) (d)
 #define DEVICE_DT_NAME(node) (node)
 #define BEHAVIOR_DT_INST_DEFINE(n,init,pm,d,c,level,prio,a) \
@@ -224,20 +227,27 @@ int main(void) {
  struct zmk_behavior_binding a={.behavior_dev="a"}, b={.behavior_dev="b"}, mode={.behavior_dev="host"};
  struct zmk_behavior_binding_event e={.position=22,.timestamp=123,.source=1};
  assert(!windows_mode);
+ result=1;
+ assert(host_os_pressed(&mode,e)==-EIO && !windows_mode);
+ assert(!strcmp(last->behavior_dev,"unicode") && last->param1==0xffffff && last->param2==1);
+ result=0;
  assert(os_select_pressed(&a,e)==0 && !strcmp(last->behavior_dev,"linux") && last_pressed);
  assert(last_event.position==22 && last_event.timestamp==123 && last_event.source==1);
  assert(os_select_pressed(&a,e)==-EBUSY);
  mode.param1=ROBA_OS_WINDOWS;
  assert(host_os_pressed(&mode,e)==0 && windows_mode);
- assert(!strcmp(last->behavior_dev,"uc") && last->param1==0xffffff && last->param2==3);
+ assert(!strcmp(last->behavior_dev,"unicode") && last->param1==0xffffff && last->param2==3);
  assert(os_select_pressed(&b,e)==0 && !strcmp(last->behavior_dev,"windows"));
  assert(os_select_released(&a,e)==0 && !strcmp(last->behavior_dev,"linux") && !last_pressed);
  assert(os_select_released(&b,e)==0 && !strcmp(last->behavior_dev,"windows"));
  assert(os_select_released(&a,e)==-EINVAL);
  assert(host_os_released(&mode,e)==0 && windows_mode);
  mode.param1=ROBA_OS_TOGGLE;
+ result=-EIO;
+ assert(host_os_pressed(&mode,e)==-EIO && windows_mode);
+ result=0;
  assert(host_os_pressed(&mode,e)==0 && !windows_mode);
- assert(!strcmp(last->behavior_dev,"uc") && last->param2==1);
+ assert(!strcmp(last->behavior_dev,"unicode") && last->param2==1);
  assert(host_os_released(&mode,e)==0 && !windows_mode);
  assert(host_os_pressed(&mode,e)==0 && windows_mode);
  assert(last->param2==3);
@@ -306,6 +316,8 @@ int main(void) {
 
     def test_trackball_official_driver(self):
         overlay = (ROOT / "boards/shields/roBa/roBa_R.overlay").read_text()
+        self.assertIn("&trackball_listener {", overlay)
+        self.assertNotIn("trackball_listener: trackball_listener", overlay)
         self.assertIn('compatible = "pixart,pmw3610";', overlay)
         for required in ("motion-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;",
                          "zephyr,axis-x = <INPUT_REL_X>;",
@@ -336,8 +348,12 @@ int main(void) {
         self.assertIn('"config/roBa/**"', draw)
         self.assertIn('"config/roBa.json"', draw)
         test_yml = (ROOT / ".github/workflows/test.yml").read_text()
-        for text in ("unittest discover", "pytest", "bash -n", "cmake -S host/keybeacon-widget/native"):
+        for text in ("unittest discover", "pytest", "bash -n", "cmake -S host/keybeacon-widget/native",
+                     "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+                     "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+                     "pyyaml==", "pytest=="):
             self.assertIn(text, test_yml)
+        self.assertNotIn("continue-on-error", test_yml)
         drawer = yaml.safe_load((ROOT / "keymap-drawer/config.yaml").read_text())
         includes = drawer["parse_config"]["zmk_additional_includes"]
         for path in ("config", "modules/zmk/helpers/include", "modules/zmk/unicode/include",

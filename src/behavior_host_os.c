@@ -9,7 +9,7 @@
 #if DT_HAS_COMPAT_STATUS_OKAY(roba_behavior_os_select) || \
     DT_HAS_COMPAT_STATUS_OKAY(roba_behavior_host_os)
 
-/* Central-side state, shared by OS-dependent shortcuts and accents. Resets to Linux at boot. */
+/* Central-side state, shared by OS-dependent shortcuts and Unicode mode. Resets to Linux at boot. */
 static bool windows_mode;
 
 #define DT_DRV_COMPAT roba_behavior_os_select
@@ -89,11 +89,12 @@ struct host_os_config {
 };
 
 static int host_os_sync_unicode(const struct host_os_config *config,
-                                struct zmk_behavior_binding_event event) {
+                                struct zmk_behavior_binding_event event,
+                                bool target_windows) {
     struct zmk_behavior_binding binding = {
         .behavior_dev = config->unicode_dev,
         .param1 = ROBA_UNICODE_SELECT_MODE,
-        .param2 = windows_mode ? config->windows_unicode_mode : config->linux_unicode_mode,
+        .param2 = target_windows ? config->windows_unicode_mode : config->linux_unicode_mode,
     };
     return zmk_behavior_invoke_binding(&binding, event, true);
 }
@@ -102,25 +103,30 @@ static int host_os_pressed(struct zmk_behavior_binding *binding,
                            struct zmk_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct host_os_config *config = dev->config;
+    bool target_windows = windows_mode;
 
     switch (binding->param1) {
     case ROBA_OS_LINUX:
-        windows_mode = false;
+        target_windows = false;
         break;
     case ROBA_OS_WINDOWS:
-        windows_mode = true;
+        target_windows = true;
         break;
     case ROBA_OS_TOGGLE:
-        windows_mode = !windows_mode;
+        target_windows = !windows_mode;
         break;
     default:
         return -EINVAL;
     }
 
-    int err = host_os_sync_unicode(config, event);
+    int err = host_os_sync_unicode(config, event, target_windows);
     if (err < 0) {
         return err;
     }
+    if (err != 0) {
+        return -EIO;
+    }
+    windows_mode = target_windows;
     return ZMK_BEHAVIOR_OPAQUE;
 }
 

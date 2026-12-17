@@ -34,6 +34,7 @@ keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
 | `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` | path `modules/zmk/auto-layer` |
 | `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` | path `modules/zmk/unicode` |
 | `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` | path `modules/zmk/tri-state` |
+| `nanopb` | `7307ce399b81ddcb3c3a5dc862c52d4754328d38` | required by ZMK Studio, Zephyr optional submanifest |
 | `zmk-keybeacon` | `2082ac9366de6baf30065e45351700aee4f8dfbc` | `v1.4.4`, central-only |
 
 `build.yaml` targets `xiao_ble//zmk` for `roBa_R`, `roBa_L`, `settings_reset`.
@@ -88,11 +89,12 @@ KeyBeacon without explicit user approval.
   tap=`&to 0` then key (resets layers, inherited RoBa trick; useful with
   AutoMouse). Keep semantics unless explicitly tasked.
 - `hm_r`: tapping-term 280, balanced, quick-tap 175, prior-idle 175,
-  hold-trigger right-hand positions + on-release. `hm_shift_l/r`: 175ms term.
+  hold-trigger left-hand positions (0–4, 10–15, 22–27, 34–39) + on-release.
+  `hm_shift_l/r`: 175ms term.
 - Combos: `tab` (11,12), `shift_tab` (12,13), `double_quotation` (20,21, all
-  layers), `mb1` (18,19, all), `mb2` (19,20, all), `eq` (24,25, layers 0/2),
-  `ctrl_alt_del` (34,42, all), `gaming` (0,1,8,9, all). Timeouts stay 40 ms;
-  prior-idle 175 (100 for mb1/mb2).
+  layers), `mb1` (18,19, all), `mb2` (19,20, all), `eq` (24,25, layers 0/2,
+  prior-idle 0), `ctrl_alt_del` (34,42, all), `gaming` (0,1,8,9, all).
+  Timeouts stay 40 ms; prior-idle 175 (100 for mb1/mb2, 0 for eq).
 - `host_os` behavior (binding cell 1): `ROBA_OS_LINUX/WINDOWS/TOGGLE`;
   central-only `windows_mode`, resets to Linux. Node properties
   `unicode-behavior = <&uc>`, `linux-unicode-mode = <UC_MODE_LINUX>`,

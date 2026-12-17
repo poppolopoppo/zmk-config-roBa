@@ -1,77 +1,137 @@
 # zmk-config-roBa
 
-<img src="keymap-drawer/roBa.svg" >
+<p align="center"><img src="keymap-drawer/roBa.svg" alt="RoBa keymap"></p>
 
-## Accent layer on Linux (KDE/Wayland)
+RoBa (`pOpPolLoPpoBa`) is a DIY split ergonomic keyboard built from two Seeed
+XIAO BLE (nRF52840) boards, with an EC11 encoder on the left half and a PMW3610
+optical trackball on the right/central half. This repository contains the
+shield, ZMK keymap, custom host-OS behavior, pinned firmware workspace,
+keymap-drawer configuration, tests, and the Linux/KDE KeyBeacon widget stack.
 
-The ACCENTS layer defaults to Linux Compose sequences. Use a standard **US
-QWERTY** host layout. In KDE System Settings → Keyboard → Key Bindings
-(or Advanced on older Plasma), enable **Configure keyboard options**, then
-set **Position of Compose key → Menu** and apply. This corresponds to the
-XKB option `compose:menu`. The firmware sends Menu inside each accent macro;
-no physical Compose key is needed. NumLock is irrelevant in Linux mode.
+## Firmware stack
 
-Hold the existing ACCENTS layer key and tap an accent key as before. Hold Shift
-for uppercase. For example, é sends Menu, apostrophe, E; É sends Menu,
-apostrophe, Shift+E. The same layer positions and displayed characters are kept.
-Compose support depends on the application; test in a KDE editor and your
-usual applications after flashing. Caps Lock and other held modifiers can
-change the sequence; use Shift for uppercase.
-
-## Switch host mode at runtime
-
-Use the existing SERVICE layer (hold the SERVICE thumb key):
-
-| Keys | Host mode |
+| Component | Pinned revision |
 | --- | --- |
-| SERVICE + T | Toggle Linux / Windows |
+| ZMK (`main`, Zephyr 4.1) | `4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85` |
+| Zephyr (`v4.1.0+zmk-fixes`) | `10ba6d0cb38bc3d258775d27982f707599320085` |
+| `zmk-helpers` | `7bcba18fc8df27303eb92a435d33ea870cc51f98` |
+| `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` |
+| `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` |
+| `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` |
+| `zmk-keybeacon` (`v1.4.4`) | `2082ac9366de6baf30065e45351700aee4f8dfbc` |
 
-Linux is selected at boot. The selection is global across USB and Bluetooth
-profiles and lasts until changed or the central half restarts; it is not saved
-to flash and does not follow Bluetooth profile selection. Each SERVICE + T press
-switches to the other mode. The same firmware contains both modes.
-Windows needs **NumLock on**; SERVICE + the inner Minus key toggles NumLock.
-No additional Windows software is required. The selected mode also controls these shortcuts:
+The ZMK pin is inside KeyBeacon `v1.4.4`'s verified known-good `main` range.
+`config/west.yml` overrides Zephyr explicitly and trims unused Zephyr imports;
+it has no floating branch refs. GitHub workflows and the keymap-drawer action
+are pinned to commits as well. Update the pins together, rebuild in CI, and
+verify the KeyBeacon firmware on the right half before moving outside the
+known-good window.
+
+The trackball uses Zephyr's built-in `pixart,pmw3610` input driver (no external
+PMW driver module). `roBa_R.overlay` configures `res-cpi = <800>`, `invert-y`
+and `smart-mode`. ZMK input-processors implement the trackball modes:
+
+- base: movement + `&zip_temp_layer 4 700` (AutoMouse layer 4, 700 ms);
+- layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,
+  `&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)`;
+- layer 7 (`SNIPE`): `&zip_xy_scaler 3 8` (≈300 CPI equivalent from 800 CPI).
+
+The SCROLL/SNIPE listener overrides intentionally omit `process-next` so
+scrolling/sniping does not re-activate AutoMouse layer 4. Tune the scaler
+values after a hardware smoke test if needed.
+
+## Keymap
+
+All 10 layer indices and names are stable (KeyBeacon and the trackball
+processor layers refer to 4/5/7):
+
+| # | Layer | Access / purpose |
+| --- | --- | --- |
+| 0 | `BASE` | QWERTY, layer access, screenshot/macros, scroll hold on `I`, right-hand holds (`J` RCtrl, `L` RAlt, `Z` LShift, `/` RShift) |
+| 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
+| 2 | `NUM` | Numpad + symbols; thumb is smart-NUM: hold layer 2, tap num-word auto-layer, double-tap sticky layer 2 |
+| 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 15 is an Alt-Tab swapper (the screenshot key on BASE) |
+| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 700 ms timeout) |
+| 5 | `SCROLL` | Trackball scroll (hold `I`) |
+| 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
+| 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`) |
+| 8 | `GAMING` | WASD/plain-key gaming layer (combo Q+W+O+P toggles) |
+| 9 | `ACCENTS` | Direct `zmk-unicode` accents and French extras (hold `:`/`;`) |
+
+The keymap is split into `config/roBa.keymap` (entry) plus
+`config/roBa/behaviors.dtsi`, `combos.dtsi`, and `layers.dtsi`, using
+`zmk-helpers` macros. Existing bindings/combos are preserved. `lt_to_layer_0`
+keeps its historical tap behavior (`&to 0` then key), which resets active
+layers such as AutoMouse before sending the tapped key.
+
+### ACCENTS layer (`zmk-unicode`)
+
+The custom OS-specific accent macros/mod-morphs were replaced by direct
+`&uc CP_LOWER CP_UPPER` bindings. `CP2 = 0` means Shift produces the same
+glyph. All current characters are BMP:
+
+- Row 0: `Q â/Â`, `W è/È`, `E é/É`, `R ê/Ê`, `T €`, `Y ²/³` (Shift gives
+  `³`), `U ù/Ù`, `I î/Î`, `O ô/Ô`, `P œ/Œ`
+- Row 1: `A à/À`, `S ë/Ë`, `D ü/Ü`, `F ÿ/Ÿ`, `G æ/Æ`, pos15 `«`, pos16 `»`,
+  `H û/Û`, `J ’`, `K ï/Ï`
+- Row 2: `C ç/Ç`; all other ACCENTS positions and row 3 are transparent.
+
+Configure the host's Unicode input before using ACCENTS:
+
+- **Linux default — IBus (`Ctrl+Shift+U`)**: works in GTK/IBus apps; install
+  and run IBus on desktops without it. `SERVICE` pos 18 selects Linux-alt.
+- **Windows default — WinCompose**: install
+  [WinCompose](https://github.com/samhocevar/wincompose); it is the recommended
+  mode. Windows HexNumpad is available at `SERVICE` pos 21 as a no-software
+  fallback: run as administrator
+  `reg add "HKCU\Control Panel\Input Method" -v EnableHexNumpad -t REG_SZ -d 1`
+  and reboot.
+- `SERVICE` mode keys: pos 17 Linux, 18 Linux-alt, 20 WinCompose, 21 HexNumpad,
+  29 macOS, 30 Emacs. `SERVICE+T` toggles the runtime host OS for shortcuts
+  and synchronizes the `&uc` mode (Linux ↔ Windows WinCompose). Explicit mode
+  keys override until the next `SERVICE+T` toggle. Linux is selected at boot;
+  the selection is not persisted to flash.
+
+## Runtime host shortcuts
+
+`SERVICE+T` toggles Linux/Windows globally for the custom `src/behavior_host_os.c`
+behavior (central half only):
 
 | Binding | Linux (KDE) | Windows |
 | --- | --- | --- |
 | ARROW-layer Redo | Ctrl+Shift+Z | Ctrl+Y |
 | SERVICE + Q | Meta+Esc (System Monitor) | Ctrl+Shift+Esc (Task Manager) |
 | SERVICE taskbar gestures (positions 22–27) | Meta+1–6 | Meta+Shift+1–6 |
-| Existing screenshot key (position 15) | Meta+Shift+PrintScreen (region capture) | Meta+Shift+S |
+| Base screenshot key (position 15) | Meta+Shift+PrintScreen (region capture) | Meta+Shift+S |
 
-The ARROW-layer encoder switches browser tabs in either mode: clockwise sends
-Ctrl+PageDown (next tab), counterclockwise sends Ctrl+PageUp (previous tab).
-Other bindings do not change with the host mode.
+ARROW-layer encoder switches browser tabs (`Ctrl+PageDown`/`Ctrl+PageUp`).
+Hold Shift with ARROW+Copy/Paste for terminal `Ctrl+Shift+C`/`Ctrl+Shift+V`;
+SERVICE+K opens clipboard history (`Meta+V`). The screenshot key stays at
+position 15; `SERVICE+T` also updates the Unicode input mode as above.
 
-The runtime selector is a local ZMK behavior in `src/behavior_host_os.c`,
-compiled through this repository's Zephyr module. Its native tests can be run
-with `python3 -m unittest discover -s tests` (requires a C compiler and PyYAML;
-Linux Compose checks also use libxkbcommon).
+## Build, flash, and test
 
-## Clipboard shortcuts
+`build.yaml` builds three targets on `xiao_ble//zmk`: `roBa_R` (central, with
+`studio-rpc-usb-uart`), `roBa_L`, and `settings_reset`. GitHub Actions:
+`.github/workflows/build.yml` builds firmware, `draw.yml` regenerates
+`keymap-drawer/roBa.svg`/`roBa.yaml`, and `test.yml` runs repository and daemon
+tests, shell syntax checks, and a native Qt/KF6 plugin build.
 
-| Keys | Action | Output |
-| --- | --- | --- |
-| ARROW + Copy | Desktop copy | Ctrl+C |
-| Shift + ARROW + Copy | Terminal copy | Ctrl+Shift+C |
-| ARROW + Paste | Desktop paste | Ctrl+V |
-| Shift + ARROW + Paste | Terminal paste | Ctrl+Shift+V |
-| SERVICE + K | Clipboard history | Meta+V |
+Flash order for KeyBeacon: flash the right/central half first, then the left
+half. Put a half in bootloader mode (double-press reset), mount `XIAO-SENSE`,
+and copy the matching `*.uf2` from CI artifacts as `zmk.uf2`.
 
-Hold Shift while tapping the existing ARROW-layer Copy/Paste keys to use
-terminal clipboard shortcuts. The macros preserve held Shift; no separate
-terminal bindings are needed. Cut remains Ctrl+X. SERVICE+H/J are transparent
-again. These shortcuts send the same keys in both host modes. Clipboard history requires the host's history
-feature to be enabled (Klipper on KDE or clipboard history on Windows).
-The screenshot key stays at its existing position; SERVICE+T selects its
-Linux or Windows sequence. The Linux sequence uses Spectacle's configured
-region-capture action. No KRunner binding is added.
+Local checks:
+
+```sh
+python3 -m unittest discover -s tests -v
+# daemon (from a venv with host/keybeacon-widget/daemon installed):
+pytest -q host/keybeacon-widget/daemon/tests
+```
 
 ## Desktop widget (Linux/KDE)
 
 KeyBeacon exposes the active layer, modifiers, per-half battery and host link
-over BLE to a KDE Plasma panel widget. The firmware side lives in this repo
-(`config/west.yml`, `roBa_R.conf`); the host daemon, widget, installer and
-multi-machine deployment notes are in
-[host/keybeacon-widget/README.md](host/keybeacon-widget/README.md).
+over BLE to a KDE Plasma panel widget. Firmware side: `config/west.yml` and
+`boards/shields/roBa/roBa_R.conf`. Host daemon/widget/installer/multi-machine
+notes: [host/keybeacon-widget/README.md](host/keybeacon-widget/README.md).

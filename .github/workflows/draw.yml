@@ -5,12 +5,18 @@ on:
   push:
     paths:
       - "config/roBa.keymap"
+      - "config/roBa/**"
+      - "config/roBa.json"
       - "keymap-drawer/config.yaml"
-      - "config/roBa.dtsi"
+      - "boards/shields/roBa/roBa.dtsi"
+
+concurrency:
+  group: draw-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   draw:
-    uses: caksoylar/keymap-drawer/.github/workflows/draw-zmk.yml@f9cf9d3677368a7fb1dc505c51b8156fafa66fe2
+    uses: caksoylar/keymap-drawer/.github/workflows/draw-zmk.yml@a44809b8cc718cbff646641f49a8f71a9368336d
     permissions:
       contents: write
     with:
@@ -21,3 +27,4 @@ jobs:
       config_path: "keymap-drawer/config.yaml"
       output_folder: "keymap-drawer"
       destination: "both"
+      install_version: "0.23.0"

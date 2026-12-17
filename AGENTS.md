@@ -1,303 +1,173 @@
-# RoBa ZMK Config
+# RoBa ZMK Config — Agent Reference
 
-This repository is the ZMK firmware configuration for **RoBa** (pOpPolLoPpoBa), a DIY split ergonomic keyboard with an integrated PMW3610 optical trackball. It defines the complete hardware abstraction (shields, pin mappings, matrix), firmware behavior (keymap, layers, home row mods, combos, macros), trackball configuration (AutoMouse, Snipe, Scroll modes), and the CI/build pipeline (GitHub Actions, keymap-drawer visualization).
+This repository is the ZMK firmware configuration for **RoBa**
+(`pOpPolLoPpoBa`), a DIY split ergonomic keyboard with an EC11 encoder on the
+left and a PMW3610 optical trackball on the right/central half. It includes the
+shield, keymap, custom host-OS behavior, pinned Zephyr/ZMK workspace, tests,
+keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
 
----
+## Hardware and split roles
 
-# RoBa (pOpPolLoPpoBa) — ZMK Config Reference
+| Half | MCU | Role | Peripherals |
+| --- | --- | --- | --- |
+| Right (`roBa_R`) | Seeed XIAO BLE nRF52840 | Central | PMW3610 trackball on SPI0, ZMK Studio RPC, KeyBeacon |
+| Left (`roBa_L`) | Seeed XIAO BLE nRF52840 | Peripheral | EC11 rotary encoder |
 
-## Project Identity
+- Matrix: 4×11, diode `col2row`, GPIO `ACTIVE_HIGH | PULL_DOWN`, 43 physical
+  keys (`10 + 12 + 12 + 9`).
+- Left cols: `xiao_d 10,9,8,7`, `gpio0 10,9`; right cols: `xiao_d 10,9,8,7`,
+  `gpio0 10` (transform `col-offset = <6>`).
+- Rows: `xiao_d 1,2,3,6`.
+- Left encoder: EC11 on `xiao_d 5` (A), `xiao_d 0` (B), 12 steps.
+- Trackball: Zephyr built-in `pixart,pmw3610` on SPI0; SCK `gpio0.5`, shared
+  MOSI/MISO `gpio0.4`, CS `gpio0.9`, motion `gpio0.2`, 2 MHz. Overlay config:
+  `zephyr,axis-x/y = INPUT_REL_X/Y`, `res-cpi = <800>`, `invert-y;`,
+  `smart-mode;`. No external PMW3610 driver module is used.
 
-- **Keyboard name:** `"pOpPolLoPpoBa"` (set in `roBa_R.conf`)
-- **Shield name:** `roBa` (left half: `roBa_L`, right half: `roBa_R`)
-- **MCU:** nRF52840 (Seeed Studio XIAO BLE)
-- **Type:** DIY split column-stagger keyboard with integrated PMW3610 optical trackball
+## Pinned stack
 
----
+| Project | Revision | Notes |
+| --- | --- | --- |
+| `zmkfirmware/zmk` | `4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85` | `main`, Zephyr 4.1; inside KeyBeacon v1.4.4 known-good range |
+| `zephyr` | `10ba6d0cb38bc3d258775d27982f707599320085` | `v4.1.0+zmk-fixes`, explicit override + trimmed imports |
+| `zmk-helpers` | `7bcba18fc8df27303eb92a435d33ea870cc51f98` | path `modules/zmk/helpers` |
+| `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` | path `modules/zmk/auto-layer` |
+| `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` | path `modules/zmk/unicode` |
+| `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` | path `modules/zmk/tri-state` |
+| `zmk-keybeacon` | `2082ac9366de6baf30065e45351700aee4f8dfbc` | `v1.4.4`, central-only |
 
-## Hardware
+`build.yaml` targets `xiao_ble//zmk` for `roBa_R`, `roBa_L`, `settings_reset`.
+CI pins reusable build workflow to the ZMK SHA, draw workflow to keymap-drawer
+`v0.23.0` commit `a44809b8...`, and `test.yml` checks tests/shell/native build.
+Keep revisions exact (40-hex SHAs for west projects); never track floating
+branches. Do not enable `CONFIG_ZMK_KEYBEACON_ALLOW_INCOMPATIBLE_ZMK` or drop
+KeyBeacon without explicit user approval.
 
-| Half   | MCU                        | Role     | Peripherals                              |
-|--------|----------------------------|----------|------------------------------------------|
-| Right  | Seeed XIAO BLE (nRF52840) | Central  | PMW3610 trackball (SPI0)                 |
-| Left   | Seeed XIAO BLE (nRF52840) | Peripheral | EC11 rotary encoder                     |
-
-- **Matrix:** 4 rows × 11 columns, diode `col2row`, GPIO `ACTIVE_HIGH | PULL_DOWN`
-- **Physical keys:** 43 keys (matrix positions 0–42: 10 + 12 + 12 + 9)
-- **Left column GPIOs:** `xiao_d 10,9,8,7, gpio0 10, gpio0 9` (6 columns)
-- **Right column GPIOs:** `xiao_d 10,9,8,7, gpio0 10` (5 columns, offset +6)
-- **Row GPIOs:** `xiao_d 1,2,3,6`
-- **Left encoder:** EC11 on `xiao_d 5` (A), `xiao_d 0` (B), 12 steps
-- **Trackball:** PMW3610 on SPI0, SCK=0.5, MOSI=0.4, MISO=0.4, CS=gpio0.9, IRQ=gpio0.2, `snipe-layers = <7>`, 2MHz
-
----
-
-## Firmware Stack
-
-| Component | Source |
-|-----------|--------|
-| ZMK | `zmkfirmware/zmk` — `v0.3-branch` |
-| PMW3610 Driver | `kumamuk-git/zmk-pmw3610-driver` — `main` |
-| ZMK Studio | Enabled, unlocked (`CONFIG_ZMK_STUDIO_LOCKING=n`) |
-| Build system | Zephyr module via `zephyr/module.yml`, `config/west.yml` |
-
----
-
-## Build Targets (build.yaml)
-
-```yaml
-- board: seeeduino_xiao_ble
-  shield: roBa_R
-  snippet: studio-rpc-usb-uart
-- board: seeeduino_xiao_ble
-  shield: roBa_L
-- board: seeeduino_xiao_ble
-  shield: settings_reset
-```
-
----
-
-## File Map
+## File map
 
 | File | Purpose |
-|------|---------|
-| `config/roBa.keymap` | **ACTIVE keymap** — edit this file |
-| `config/roBa.json` | Layout definition for keymap-drawer (44 keys, 2 encoders) |
-| `src/behavior_host_os.c` | Runtime host selector and shortcut/accent dispatch (central-side state) |
-| `dts/bindings/behaviors/roba,behavior-*.yaml` | Devicetree schemas for the custom host behaviors |
-| `config/west.yml` | West manifest (ZMK version, custom driver remotes) |
-| `build.yaml` | CI build matrix |
-| `boards/shields/roBa/roBa.dtsi` | Common hardware definitions (matrix, encoder, trackball, physical layout, transform) |
-| `boards/shields/roBa/roBa_L.overlay` | Left half pin assignments (6 columns, enable encoder) |
-| `boards/shields/roBa/roBa_R.overlay` | Right half pin assignments (5 columns, enable trackball, SPI0 pinctrl) |
-| `boards/shields/roBa/roBa_L.conf` | Left configuration (EC11, battery, pointing) |
-| `boards/shields/roBa/roBa_R.conf` | Right configuration (trackball CPI/modes, SPI, BLE, ZMK Studio, battery) |
-| `boards/shields/roBa/Kconfig.defconfig` | Split roles: `roBa_R` = central, `roBa_L` = peripheral |
-| `boards/shields/roBa/Kconfig.shield` | Shield detection |
-| `boards/shields/roBa/roBa.zmk.yml` | Shield metadata (requires `seeeduino_xiao_ble`, features: keys, pointing, sensors) |
-| `zephyr/module.yml` | Zephyr module definition |
-| `keymap-drawer/config.yaml` | SVG draw configuration (key sizes, colors, glyphs, modifier names) |
-| `keymap-drawer/roBa.yaml` | Parsed keymap for SVG generation |
-| `keymap-drawer/roBa.svg` | Generated keymap visualization |
-| `.github/workflows/build.yml` | GitHub Actions: build firmware on push/PR |
-| `.github/workflows/draw.yml` | GitHub Actions: regenerate SVG on keymap/config changes |
+| --- | --- |
+| `config/roBa.keymap` | Keymap entry: includes ZMK/module headers + local includes |
+| `config/roBa/behaviors.dtsi` | Property overrides, macros, OS-select wrappers, hold-taps, smart NUM, swapper, host-OS node |
+| `config/roBa/combos.dtsi` | 8 combos via `ZMK_COMBO` (timeouts 40 ms, prior-idle 100/175) |
+| `config/roBa/layers.dtsi` | 10 layers via `ZMK_LAYER` (`display-name`), 43 bindings each |
+| `config/roBa.json` | Physical layout for keymap-drawer |
+| `config/west.yml` | Pinned west manifest |
+| `src/behavior_host_os.c` | Custom central behaviors: OS shortcut dispatch + Unicode mode sync |
+| `dts/bindings/behaviors/roba,behavior-*.yaml` | Devicetree schemas for custom behaviors |
+| `include/dt-bindings/roba/host-os.h` | `ROBA_OS_LINUX/WINDOWS/TOGGLE` constants |
+| `boards/shields/roBa/roBa.dtsi` | Matrix, physical layout/transform, encoder, disabled trackball/listener defaults |
+| `boards/shields/roBa/roBa_L.overlay`, `roBa_R.overlay` | Left 6 cols + encoder; right 5 cols + official PMW3610 + input processors |
+| `boards/shields/roBa/roBa_L.conf`, `roBa_R.conf` | Per-half Kconfig (right: pointing/SPI/input/PMW3610, Studio, KeyBeacon; left: encoder/battery) |
+| `boards/shields/roBa/Kconfig.*` | Shield detection and split roles |
+| `boards/shields/roBa/roBa.zmk.yml` | Shield metadata (`requires: [xiao_ble]`) |
+| `tests/test_host_os.py` | Manifest/overlay/keymap/combos/trackball/workflow tests + native C harness |
+| `tests/test_keybeacon_config.py` | KeyBeacon pin, central-only config, layer names |
+| `host/keybeacon-widget/` | Python BLE daemon, native Qt plugin, KeyBeacon + Easy Effects Profile plasmoids, installers/tests |
+| `.github/workflows/` | `build.yml` firmware CI, `draw.yml` keymap drawing, `test.yml` tests/native check |
+| `keymap-drawer/config.yaml` | Parse includes + raw binding map + draw styling |
+| `keymap-drawer/roBa.yaml`, `roBa.svg` | Generated keymap YAML/SVG (CI regenerates; keep in sync) |
+| `docs/superpowers/` | Design/plan records |
 
----
+## Keymap architecture (layer indices are stable!)
 
-## Active Keymap Architecture (`config/roBa.keymap`)
+| # | Layer | Access / behavior |
+| --- | --- | --- |
+| 0 | `BASE` | QWERTY; layer-taps; `J` hold RCtrl, `L` hold RAlt, `Z` hold LShift, `/` hold RShift; `I` hold scroll layer 5; `mc_screenshot` at pos 15; NUM thumb pos 38 = `&smart_num 2 0`; COLON/SEMICOLON hold ACCENTS; DEL hold SNIPE |
+| 1 | `FUNCTION` | F1–F13 (ENTER layer-tap) |
+| 2 | `NUM` | Numpad + symbol keys; tap smart-NUM = num-word, double-tap = sticky NUM |
+| 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 15 = `&swapper` Alt-Tab |
+| 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 700` |
+| 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert) |
+| 6 | `SERVICE` | Media, Bluetooth, tasks, bootloader, host OS and Unicode modes |
+| 7 | `SNIPE` | Trackball precisions override (`zip_xy_scaler 3 8`) + mouse buttons |
+| 8 | `GAMING` | Plain WASD/number layer; combo Q+W+O+P toggles |
+| 9 | `ACCENTS` | Direct `&uc CP_LOWER CP_UPPER` accents; see below |
 
-### Layer Index (10 layers)
+- `lt_to_layer_0`/`lt_to_layer_0_space` deliberately implement hold=`&mo`,
+  tap=`&to 0` then key (resets layers, inherited RoBa trick; useful with
+  AutoMouse). Keep semantics unless explicitly tasked.
+- `hm_r`: tapping-term 280, balanced, quick-tap 175, prior-idle 175,
+  hold-trigger right-hand positions + on-release. `hm_shift_l/r`: 175ms term.
+- Combos: `tab` (11,12), `shift_tab` (12,13), `double_quotation` (20,21, all
+  layers), `mb1` (18,19, all), `mb2` (19,20, all), `eq` (24,25, layers 0/2),
+  `ctrl_alt_del` (34,42, all), `gaming` (0,1,8,9, all). Timeouts stay 40 ms;
+  prior-idle 175 (100 for mb1/mb2).
+- `host_os` behavior (binding cell 1): `ROBA_OS_LINUX/WINDOWS/TOGGLE`;
+  central-only `windows_mode`, resets to Linux. Node properties
+  `unicode-behavior = <&uc>`, `linux-unicode-mode = <UC_MODE_LINUX>`,
+  `windows-unicode-mode = <UC_MODE_WIN_COMPOSE>`. Each successful mode change
+  invokes `&uc` with `param1=0xffffff`, `param2=mode` to sync Unicode input.
+- `SERVICE` key positions: 4 host toggle; 17 Linux, 18 Linux-alt, 20
+  WinCompose, 21 HexNumpad, 29 macOS, 30 Emacs Unicode modes; 22–27 tasks;
+  19 clipboard history; 28 PAUSE_BREAK; 33 BT_CLR; 42 BT_CLR_ALL.
+- ACCENTS (`zmk-unicode`): all 43 bindings; row0 Q–P include `â è é ê € ²/³
+  ù î ô œ`; row1 A–K include `à ë ü ÿ æ` + pos15 `«`, pos16 `»`, `û`, `’`,
+  `ï`; row2 C `ç/Ç`; rest transparent. `CP2=0` means Shift gives same glyph.
+  Default `&uc` mode Linux; `SERVICE+T` selects WinCompose on Windows.
+  Host setup: Linux IBus Ctrl+Shift+U (`UC_MODE_LINUX`), Linux-alt fallback;
+  Windows WinCompose recommended, HexNumpad registry fallback.
+- `smart_num`: `ZMK_HOLD_TAP` hold `&mo 2`, tap `&num_dance` (`ZMK_TAP_DANCE`
+  tap `&num_word 2`, double-tap `&sl 2`). `&num_word` continue-list includes
+  NUM digits/symbols; `ignore-numbers`.
+- `swapper`: `ZMK_TRI_STATE` bindings `&kt LALT`, `&kp TAB`, `&kt LALT`;
+  ignored-key-positions `<6 15>`, ignored-layers `<3>`,
+  end-on-layer-deactivation `<3>`, timeout 1000 ms.
 
-| # | Name | Access | Purpose |
-|---|------|--------|---------|
-| 0 | `default_layer` | Base | QWERTY + home row mods + layer access |
-| 1 | `FUNCTION` | `&lt 1` on ENTER | F1–F13 |
-| 2 | `NUM` | `&mo 2` on thumb | Number pad (left) + symbol pairs (right) |
-| 3 | `ARROW` | `&lt_to_layer_0_space` on SPACE | Navigation + IDE shortcuts |
-| 4 | `MOUSE` | AutoMouse (trackball movement) | Mouse buttons (MB1–MB5), AutoMouse with 700ms timeout |
-| 5 | `SCROLL` | `&lt_scroll` on I | Trackball becomes scroll wheel |
-| 6 | `SERVICE` | `&mo 6` on thumb | Media, Bluetooth, system keys, bootloader |
-| 7 | `SNIPE` | `&lt_to_layer_0` on DEL | Low-CPI precision aiming (300 CPI), same buttons as MOUSE |
-| 8 | `GAMING` | Combo `Gaming` (toggle) | WASD layout, no home row mods, plain keys |
-| 9 | `ACCENTS` | `&lt_to_layer_0` on `;` | French/Portuguese accented characters (Linux Compose; optional Windows Alt+codes) |
+## Trackball input processors
 
-### Custom Behaviors
+`roBa_R.overlay`:
+- base `input-processors = <&zip_temp_layer 4 700>;`
+- `scroller` child: `layers = <5>; input-processors = <&zip_xy_to_scroll_mapper
+  &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;`
+- `sniper` child: `layers = <7>; input-processors = <&zip_xy_scaler 3 8>;`
+- No `process-next;` on either override: base temp-layer chain is skipped while
+  scrolling/sniping so AutoMouse never activates there. Keep `scroller` before
+  `sniper`. Layer matches use "any active layer" in ZMK main.
+- `roBa_R.conf` keeps `CONFIG_INPUT_PMW3610=y`; no old `CONFIG_PMW3610_*`
+  custom driver options. Tune scaler values after hardware test only.
 
-#### Home Row Mods
+## KeyBeacon host stack
 
-| Alias | Tapping Term | Flavor | Quick Tap | Require Idle | Hold-Trigger Positions | Hold-Trigger-on-Release |
-|-------|-------------|--------|-----------|-------------|----------------------|:---:|
-| `hm_l` | 280ms | balanced | 175ms | 175ms | Right hand + right thumb (positions 5–9, 16–21, 28–33, 40–42) | Yes |
-| `hm_r` | 280ms | balanced | 175ms | 175ms | Left hand + left thumb (positions 0–4, 10–15, 22–27, 34–39) | Yes |
-| `hm_shift_l` | 175ms | balanced | 175ms | — | Right hand positions (same as `hm_l`) | Yes |
-| `hm_shift_r` | 175ms | balanced | 175ms | — | Left hand positions (same as `hm_r`) | Yes |
+`host/keybeacon-widget/`:
+- `daemon/keybeacon_daemon`: `discovery.py` BlueZ object scan; `kbp.py` KBP
+  decoders AA1–AA4; `link.py` BlueZ D-Bus GATT attach + reconnect; `service.py`
+  session D-Bus `org.bek.KeyBeacon`; `__main__.py` daemon/`--probe`.
+- `native/desktop.cpp`: shared `KeyBeacon` D-Bus singleton + `EasyEffects`
+  config watcher; `plasmoid/org.bek.keybeacon` and
+  `plasmoid/org.bek.eeprofile`; installers/uninstaller (uninstall removes both
+  applets and shared plugin).
+- daemon dependencies pinned in `daemon/pyproject.toml`: bleak 3.1.0,
+  dbus-fast 5.2.0, pytest 9.2.0.
 
-- `hm_l` applied to: A (`LCTRL`), S (`LSHIFT`), D (`LALT`), F (`LGUI`)
-- `hm_r` applied to: J (`RCTRL`), K (none), L (`RALT`)
-- `hm_shift_l` applied to: Z (`LSHIFT`)
-- `hm_shift_r` applied to: `/` (`RSHIFT`)
+## Build/verification commands
 
-#### Layer-Tap Behaviors
-
-| Alias | Tapping Term | Flavor | Behavior |
-|-------|-------------|--------|----------|
-| `lt_to_layer_0` | 200ms | tap-preferred | Hold = `&mo`, Tap = `&to_layer_0` (macro: go to layer 0 + send key) |
-| `lt_to_layer_0_space` | 150ms | tap-preferred | Same as above, used for SPACE |
-| `lt_scroll` | 175ms | balanced | Hold = `&mo`, Tap = passed key (I) |
-| `msl` | 200ms | tap-preferred | Hold = `&mo`, Tap = `&sl` (sticky layer) |
-| `msk` | 200ms | tap-preferred | Hold = `&mo`, Tap = `&sk` (sticky key) |
-
-#### Global Hold-Tap / Layer-Tap Defaults
-
-| Behavior | Tapping Term | Flavor | Quick Tap | Require Idle |
-|----------|-------------|--------|-----------|-------------|
-| `&mt` | 200ms | balanced | 150ms | 150ms |
-| `&lt` | 200ms | tap-preferred | 150ms | 100ms |
-| `&sl` | — | — | (quick-release, 2000ms timeout) | — |
-| `&sk` | — | — | (quick-release, 2000ms timeout) | — |
-
-### Combos (8)
-
-| Combo | Keys | Binding | Timeout | Require Idle | Layers |
-|-------|------|---------|---------|-------------|--------|
-| tab | 11, 12 (S, D) | `TAB` | 40ms | 175ms | 0 |
-| shift_tab | 12, 13 (D, F) | `LS(TAB)` | 40ms | 175ms | 0 |
-| double_quotation | 20, 21 (L, `'`) | `DOUBLE_QUOTES` | 40ms | 175ms | All |
-| mb1 | 18, 19 (J, K) | `&mkp MB1` (left click) | 40ms | 100ms | All |
-| mb2 | 19, 20 (K, L) | `&mkp MB2` (right click) | 40ms | 100ms | All |
-| eq | 24, 25 (C, V) | `EQUAL` | 40ms | — | 0, 2 |
-| ctrl+alt+del | 34, 42 (LCTRL, DEL) | `LC(LA(DELETE))` | 40ms | 175ms | All |
-| Gaming | 0, 1, 8, 9 (Q, W, O, P) | `&tog 8` (GAMING toggle) | 40ms | 175ms | All |
-
-`mb1`/`mb2` are layer-independent clicks: they work on any layer and after the
-AutoMouse layer expired, so a click never turns into `j`/`k`/`l`. Their
-`require-prior-idle-ms` is fed only by keyboard key taps (not by trackball
-movement or `&mkp` clicks), so it suppresses fast `jk`/`kl` rolls during typing
-without delaying a click after using the ball. Holding the chord holds the
-mouse button (click-hold / short drag).
-
-Tradeoff accepted on the GAMING layer (8): the chords are active there too, so
-a simultaneous J+K / K+L press fires a click mid-game. This is deliberate — with
-GAMING active, AutoMouse can never make layer 4 the highest layer, so the chords
-are the only way to click while gaming.
-
-### Macros (18)
-
-#### Accent Characters — Linux Compose / optional Windows Alt+Keypad
-
-The default is Linux Compose with a US QWERTY host layout and `compose:menu`.
-SERVICE+T toggles Linux/Windows for accents, Redo, SERVICE+Q, the screenshot key, and SERVICE
-taskbar gestures (positions 22–27). Linux sends Ctrl+Shift+Z, Meta+Esc, and
-Meta+1–6; Windows retains Ctrl+Y, Ctrl+Shift+Esc, and Meta+Shift+1–6.
-The mode is global, defaults to Linux after reboot, and is not persisted.
-Windows uses the original Alt+keypad sequences with NumLock on. Shift
-mod-morphs select explicit uppercase macros.
-Hold Shift with the existing ARROW-layer mc_copy/mc_paste keys for terminal
-copy/paste (Ctrl+Shift+C/V); SERVICE+H/J are transparent. SERVICE+K opens
-clipboard history (Meta+V). The screenshot key sends Meta+Shift+PrintScreen
-on Linux or Meta+Shift+S on Windows.
-See README.md for KDE setup. The following table lists the legacy Windows codes.
-
-| Macro | Char | Alt+Code | Lowercase | Uppercase | Macro | Char | Alt+Code |
-|-------|------|----------|-----------|-----------|-------|------|----------|
-| `ac_agrv_l` | à | Alt+0224 | ✓ | | `ac_agrv_u` | À | Alt+0192 |
-| `ac_egrv_l` | è | Alt+0232 | ✓ | | `ac_egrv_u` | È | Alt+0200 |
-| `ac_eacu_l` | é | Alt+0233 | ✓ | | `ac_eacu_u` | É | Alt+0201 |
-| `ac_ugrv_l` | ù | Alt+0249 | ✓ | | `ac_ugrv_u` | Ù | Alt+0217 |
-| `ac_ocir_l` | ô | Alt+0244 | ✓ | | `ac_ocir_u` | Ô | Alt+0212 |
-| `ac_ccdi_l` | ç | Alt+0231 | ✓ | | `ac_ccdi_u` | Ç | Alt+0199 |
-
-#### Productivity Macros (10)
-
-| Macro | Action |
-|-------|--------|
-| `mc_find` | Ctrl+F |
-| `mc_selall` | Ctrl+A |
-| `mc_undo` | Ctrl+Z |
-| `mc_copy` | Ctrl+C |
-| `mc_cut` | Ctrl+X |
-| `mc_paste` | Ctrl+V |
-| `mc_save` | Ctrl+S |
-| `mc_save_esc` | Ctrl+S → Esc |
-| `mc_save_all` | Ctrl+Shift+S |
-| `mc_seln` | Home → Shift+End |
-
-#### Special
-
-| Macro | Type | Purpose |
-|-------|------|---------|
-| `to_layer_0` | `zmk,behavior-macro-one-param` | `&to 0` then `&macro_param_1to1 &kp` — used by `lt_to_layer_0` and `lt_to_layer_0_space` |
-
----
-
-## Trackball Configuration
-
-### Physical Settings (`roBa_R.conf`)
-
-| Setting | Value | Effect |
-|---------|-------|--------|
-| `CPI` | 800 | Normal cursor speed |
-| `CPI_DIVIDOR` | 1 | Effective CPI = 800 / 1 = 800 |
-| `SNIPE_CPI` | 1200 | CPI used when snipe layer active |
-| `SNIPE_CPI_DIVIDOR` | 4 | Effective snipe CPI = 1200 / 4 = 300 |
-| `ORIENTATION_180` | y | Trackball rotated 180° |
-| `INVERT_X` | n | Normal X axis |
-| `INVERT_SCROLL_X` | y | Invert scroll X |
-| `SCROLL_TICK` | 16 | Scroll sensitivity (lower = faster) |
-| `AUTOMOUSE_TIMEOUT_MS` | 700 | AutoMouse layer timeout after movement |
-| `MOVEMENT_THRESHOLD` | 2 | Movement needed to trigger AutoMouse (higher = less sensitive; driver default 5) |
-| `POLLING_RATE_125_SW` | y | 125 Hz software polling |
-| `SMART_ALGORITHM` | y | Improved tracking |
-| `RUN_DOWNSHIFT_TIME_MS` | 3264 | Power-saving downshift delay |
-| `REST1_SAMPLE_TIME_MS` | 20 | Sampling in REST1 mode |
-
-### Trackball Layers
-
-| Layer # | Name | Trigger | Effect |
-|---------|------|---------|--------|
-| 4 | MOUSE | Auto-detect (movement) | MB1–MB5 buttons |
-| 5 | SCROLL | `&lt_scroll` on I hold | XY → scroll wheel |
-| 7 | SNIPE | `&lt_to_layer_0` on DEL hold | 300 CPI precision aiming, same buttons as MOUSE |
-
-The `snipe-layers = <7>` property in `roBa_R.overlay` tells the PMW3610 driver to enter low-CPI mode when layer 7 is active. Layer 7 (hold DEL) is also the deterministic click mode: it never times out, so repeated clicks need no ball movement.
-
-AutoMouse (layer 4) is refreshed **only by ball movement above `MOVEMENT_THRESHOLD`** — clicks never refresh the timer (see `pmw3610.c`). Layer-independent clicks are therefore covered by the `mb1`/`mb2` chords, not the timeout. Because layer state is a bitmask (not refcounted), a manually activated layer 4 would still be cleared by the driver's pending timer.
-
----
-
-## Encoder Bindings
-
-| Layer | Binding |
-|-------|---------|
-| `default_layer` (0) | `C_VOLUME_UP` / `C_VOLUME_DOWN` |
-| `FUNCTION` (1) | `TAB` / `LS(TAB)` |
-| `NUM` (2) | `F3` / `LS(F3)` |
-| `ARROW` (3) | `LC(PAGE_DOWN)` / `LC(PAGE_UP)` (next/previous browser tab) |
-| `GAMING` (8) | `C_VOLUME_UP` / `C_VOLUME_DOWN` |
-
----
-
-## Keymap Drawer Integration
-
-- **Trigger:** Auto-regenerates SVG on push to `config/roBa.keymap`, `keymap-drawer/config.yaml`, or `config/roBa.dtsi`
-- **Config:** `keymap-drawer/config.yaml` — visual settings, glyph sizes (tap=14, hold=12, shifted=10), modifier abbreviations
-- **Parsed YAML:** `keymap-drawer/roBa.yaml` — must be kept in sync with `config/roBa.keymap` (auto-regenerated by CI via `.github/workflows/draw.yml`)
-- **Output:** `keymap-drawer/roBa.svg`
-
-When editing `roBa.keymap`, also update `keymap-drawer/roBa.yaml` to keep the visualizer in sync (or push and let CI regenerate it).
-
----
-
-## Typical Tasks & Agent Guidelines
-
-1. **The active keymap file is `config/roBa.keymap`** — always edit this one.
-2. **Keep `keymap-drawer/roBa.yaml` in sync** when changing keymap bindings (or rely on CI to regenerate, but local sync is preferred for consistency).
-3. **The `.conf` files use Japanese-style comments** with detailed explanations — preserve this style when adding new config options.
-4. **Home row mod key positions** are 0-indexed GPIO matrix positions, not physical positions. Refer to `roBa.dtsi` for the `RC(row,col)` → position mapping.
-5. **When adding new behaviors**, use the same naming conventions: `hm_*` for hold-tap home row mods, `lt_*` for layer-tap, `mc_*` for macros, `ac_*` for accent characters.
-6. **Trackball config lives in `roBa_R.conf`** — the PMW3610 driver's Kconfig options are documented at `kumamuk-git/zmk-pmw3610-driver`.
-7. **ZMK Studio** is enabled and unlocked — this allows runtime keymap changes. The `studio-rpc-usb-uart` snippet is used for the right half.
-8. **Split roles** are defined in `Kconfig.defconfig`: right (`roBa_R`) = central (connected to computer), left (`roBa_L`) = peripheral.
-
-### Key Positions Reference
-
-Position mapping from matrix coordinates (order of `default_transform` in `roBa.dtsi`;
-the transform has 10 + 12 + 12 + 9 = 43 positions):
-
-```
-RC(0,0)  RC(0,1)  RC(0,2)  RC(0,3)  RC(0,4)          RC(0,6)  RC(0,7)  RC(0,8)  RC(0,9)  RC(0,10)  ← row 0
- 0 Q      1 W      2 E      3 R      4 T               5 Y      6 U      7 I      8 O      9 P
-
-RC(1,0)  RC(1,1)  RC(1,2)  RC(1,3)  RC(1,4)  RC(1,5)  RC(3,6)  RC(1,6)  RC(1,7)  RC(1,8)  RC(1,9)  RC(1,10)  ← row 1
-10 A    11 S     12 D     13 F     14 G     15 LG(LS(S))  16 MINUS  17 H  18 J  19 K  20 L  21 '
-
-RC(2,0)  RC(2,1)  RC(2,2)  RC(2,3)  RC(2,4)  RC(2,5)  RC(3,7)  RC(2,6)  RC(2,7)  RC(2,8)  RC(2,9)  RC(2,10)  ← row 2
-22 Z    23 X     24 C     25 V     26 B     27 COLON     28 SEMICOLON  29 N  30 M  31 COMMA  32 DOT  33 SLASH
-
-RC(3,0)  RC(3,1)  RC(3,2)  RC(3,3)  RC(3,4)  RC(3,5)  RC(3,8)  RC(3,9)              RC(3,10)   ← row 3
-34 LCTRL 35 WIN  36 ALT   37 mo 6  38 mo 2  39 SPACE   40 BSPACE  41 ENTER            42 DEL
+```sh
+python3 -m unittest discover -s tests -v
+bash -n host/keybeacon-widget/install.sh host/keybeacon-widget/uninstall.sh host/keybeacon-widget/install-widgets.sh
+cd host/keybeacon-widget/daemon && .venv/bin/pytest -q   # or pytest tests
+cmake -S host/keybeacon-widget/native -B /tmp/kb-native -DCMAKE_BUILD_TYPE=Release
+cmake --build /tmp/kb-native --parallel
 ```
 
-Left-side positions: `0–4`, `10–15`, `22–27`, `34–39`. Right-side positions:
-`5–9`, `16–21`, `28–33`, `40–42`. These are the ranges the `hold-trigger-key-positions`
-of `hm_l`/`hm_r` rely on.
+CI: `build.yml` builds `roBa_R`, `roBa_L`, `settings_reset` on `xiao_ble//zmk`;
+`draw.yml` regenerates keymap-drawer outputs; `test.yml` runs repo tests,
+daemon pytest, shell checks, and native Qt/KF6 build. After changes to the
+keymap/config, keep `keymap-drawer/roBa.yaml`/`roBa.svg` synchronized via the
+draw workflow or local keymap-drawer.
+
+## Guidelines for agents
+
+1. Keep layer indices/names and 43 bindings per layer unless asked; KeyBeacon
+   and trackball processors depend on 4/5/7.
+2. Update `keymap-drawer/config.yaml` includes/raw maps when adding bindings;
+   update tests (`tests/test_*.py`) and docs (`README.md`, this file) for
+   behavior changes.
+3. Preserve exact dependency pins and KeyBeacon central-only config; do not
+   add floating west/workflow refs.
+4. Preserve comments/style in `.conf` files and `roBa_R.overlay`.
+5. For `zmk-helpers`, remember `ZMK_LAYER`/`ZMK_HOLD_TAP` macros expand full
+   `/ { ... }` nodes: call them at top level (not inside `/ { ... }` unless
+   intentionally nesting) and preserve existing combo timeouts/prior-idle/layers.
+6. Never flash without user confirmation; CI firmware must be green before
+   claiming completion.

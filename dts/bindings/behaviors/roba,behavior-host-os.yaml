@@ -1,3 +1,16 @@
 description: Select the host OS used by RoBa shortcuts and accent macros (0 Linux, 1 Windows, 2 toggle)
 compatible: "roba,behavior-host-os"
 include: one_param.yaml
+properties:
+  unicode-behavior:
+    type: phandle
+    required: true
+    description: Unicode behavior whose input mode is synchronized with the host OS
+  linux-unicode-mode:
+    type: int
+    default: 1
+    description: zmk-unicode UC_MODE_* value selected for Linux (1 = UC_MODE_LINUX)
+  windows-unicode-mode:
+    type: int
+    default: 3
+    description: zmk-unicode UC_MODE_* value selected for Windows (3 = UC_MODE_WIN_COMPOSE)

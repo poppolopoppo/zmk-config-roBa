@@ -1,0 +1,425 @@
+&mt {
+    tapping-term-ms = <200>;
+    flavor = "balanced";
+    quick-tap-ms = <150>;
+    require-prior-idle-ms = <150>;
+};
+
+&lt {
+    flavor = "tap-preferred";
+    tapping-term-ms = <200>;
+    quick-tap-ms = <150>;
+    require-prior-idle-ms = <100>;
+};
+
+&sl {
+    release-after-ms = <2000>;
+    quick-release;
+};
+
+&sk {
+    release-after-ms = <2000>;
+    quick-release;
+};
+
+&caps_word {
+    continue-list = <UNDERSCORE MINUS BACKSPACE DELETE>;
+};
+
+&uc {
+    default-mode = <UC_MODE_LINUX>;
+};
+
+// Auto-layer NUM: keep the layer alive for all keys emitted by NUM.
+&num_word {
+    continue-list = <
+        BACKSPACE DELETE DOT COMMA PLUS MINUS STAR FSLH EQUAL
+        N0 N1 N2 N3 N4 N5 N6 N7 N8 N9
+        CARET AMPERSAND TILDE LEFT_PARENTHESIS RIGHT_PARENTHESIS UNDERSCORE
+        EXCLAMATION AT_SIGN HASH DOLLAR PERCENT GRAVE LEFT_BRACKET RIGHT_BRACKET
+        LEFT_BRACE RIGHT_BRACE BACKSLASH PIPE
+    >;
+    ignore-numbers;
+};
+
+/ {
+    macros {
+        mc_clipboard_history: mc_clipboard_history {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(V)>;
+            label = "Clipboard History";
+        };
+
+        mc_screenshot_linux: mc_screenshot_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(LS(PRINTSCREEN))>;
+            label = "Screenshot (Linux)";
+        };
+
+        mc_screenshot_windows: mc_screenshot_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(LS(S))>;
+            label = "Screenshot (Windows)";
+        };
+
+        to_layer_0: to_layer_0 {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            bindings = <&to 0 &macro_param_1to1 &kp MACRO_PLACEHOLDER>;
+            label = "TO_LAYER_0";
+        };
+
+        mc_selall: mc_selall {
+            label = "Select All";
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LCTRL>,
+                <&macro_tap>,
+                <&kp A>,
+                <&macro_release>,
+                <&kp LCTRL>;
+        };
+
+        mc_undo: mc_undo {
+            label = "Undo";
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LCTRL>,
+                <&macro_tap>,
+                <&kp Z>,
+                <&macro_release>,
+                <&kp LCTRL>;
+        };
+
+        mc_copy: mc_copy {
+            label = "Copy";
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LCTRL>,
+                <&macro_tap>,
+                <&kp C>,
+                <&macro_release>,
+                <&kp LCTRL>;
+        };
+
+        mc_cut: mc_cut {
+            label = "Cut";
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LCTRL>,
+                <&macro_tap>,
+                <&kp X>,
+                <&macro_release>,
+                <&kp LCTRL>;
+        };
+
+        mc_paste: mc_paste {
+            label = "Paste";
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LCTRL>,
+                <&macro_tap>,
+                <&kp V>,
+                <&macro_release>,
+                <&kp LCTRL>;
+        };
+
+        mc_save_all: mc_save_all {
+            label = "Save All";
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LCTRL &kp LSHFT>,
+                <&macro_tap>,
+                <&kp S>,
+                <&macro_release>,
+                <&kp LSHFT &kp LCTRL>;
+        };
+
+        mc_redo_linux: mc_redo_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LC(LS(Z))>;
+            label = "Redo (linux)";
+        };
+
+        mc_redo_windows: mc_redo_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LC(Y)>;
+            label = "Redo (windows)";
+        };
+
+        mc_task_manager_linux: mc_task_manager_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(ESC)>;
+            label = "System Monitor / Task Manager (linux)";
+        };
+
+        mc_task_manager_windows: mc_task_manager_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LC(LS(ESC))>;
+            label = "System Monitor / Task Manager (windows)";
+        };
+
+        mc_task_1_linux: mc_task_1_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(NUMBER_1)>;
+            label = "Task 1 (linux)";
+        };
+
+        mc_task_1_windows: mc_task_1_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(LG(NUMBER_1))>;
+            label = "Task 1 (windows)";
+        };
+
+        mc_task_2_linux: mc_task_2_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(NUMBER_2)>;
+            label = "Task 2 (linux)";
+        };
+
+        mc_task_2_windows: mc_task_2_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(LG(NUMBER_2))>;
+            label = "Task 2 (windows)";
+        };
+
+        mc_task_3_linux: mc_task_3_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(NUMBER_3)>;
+            label = "Task 3 (linux)";
+        };
+
+        mc_task_3_windows: mc_task_3_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(LG(NUMBER_3))>;
+            label = "Task 3 (windows)";
+        };
+
+        mc_task_4_linux: mc_task_4_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(NUMBER_4)>;
+            label = "Task 4 (linux)";
+        };
+
+        mc_task_4_windows: mc_task_4_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(LG(NUMBER_4))>;
+            label = "Task 4 (windows)";
+        };
+
+        mc_task_5_linux: mc_task_5_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(NUMBER_5)>;
+            label = "Task 5 (linux)";
+        };
+
+        mc_task_5_windows: mc_task_5_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(LG(NUMBER_5))>;
+            label = "Task 5 (windows)";
+        };
+
+        mc_task_6_linux: mc_task_6_linux {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LG(NUMBER_6)>;
+            label = "Task 6 (linux)";
+        };
+
+        mc_task_6_windows: mc_task_6_windows {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(LG(NUMBER_6))>;
+            label = "Task 6 (windows)";
+        };
+    };
+
+    behaviors {
+        mc_screenshot: mc_screenshot {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_screenshot_linux>, <&mc_screenshot_windows>;
+            label = "Screenshot";
+        };
+
+        // SERVICE+T selects Linux or Windows for these shortcuts and syncs &uc.
+        mc_redo: mc_redo {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_redo_linux>, <&mc_redo_windows>;
+            label = "Redo";
+        };
+
+        mc_task_manager: mc_task_manager {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_task_manager_linux>, <&mc_task_manager_windows>;
+            label = "System Monitor / Task Manager";
+        };
+
+        mc_task_1: mc_task_1 {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_task_1_linux>, <&mc_task_1_windows>;
+            label = "Task 1";
+        };
+
+        mc_task_2: mc_task_2 {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_task_2_linux>, <&mc_task_2_windows>;
+            label = "Task 2";
+        };
+
+        mc_task_3: mc_task_3 {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_task_3_linux>, <&mc_task_3_windows>;
+            label = "Task 3";
+        };
+
+        mc_task_4: mc_task_4 {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_task_4_linux>, <&mc_task_4_windows>;
+            label = "Task 4";
+        };
+
+        mc_task_5: mc_task_5 {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_task_5_linux>, <&mc_task_5_windows>;
+            label = "Task 5";
+        };
+
+        mc_task_6: mc_task_6 {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&mc_task_6_linux>, <&mc_task_6_windows>;
+            label = "Task 6";
+        };
+
+        host_os: host_os {
+            compatible = "roba,behavior-host-os";
+            #binding-cells = <1>;
+            unicode-behavior = <&uc>;
+            linux-unicode-mode = <UC_MODE_LINUX>;
+            windows-unicode-mode = <UC_MODE_WIN_COMPOSE>;
+            label = "Host OS";
+        };
+
+        // Text-entry / macropad extras from the original RoBa config.
+        hm_r: homerow-mods-right {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            flavor = "balanced";
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <175>;
+            hold-trigger-key-positions = <0 1 2 3 4 10 11 12 13 14 15 22 23 24 25 26 27 34 35 36 37 38 39>;
+            hold-trigger-on-release;
+            bindings = <&kp>, <&kp>;
+        };
+
+        hm_shift_l: homerow-mods-shift-left {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <175>;
+            flavor = "balanced";
+            quick-tap-ms = <175>;
+            hold-trigger-key-positions = <5 6 7 8 9 16 17 18 19 20 21 28 29 30 31 32 33 40 41 42>;
+            hold-trigger-on-release;
+            bindings = <&kp>, <&kp>;
+        };
+
+        hm_shift_r: homerow-mods-shift-right {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <175>;
+            flavor = "balanced";
+            quick-tap-ms = <175>;
+            hold-trigger-key-positions = <0 1 2 3 4 10 11 12 13 14 15 22 23 24 25 26 27 34 35 36 37 38 39>;
+            hold-trigger-on-release;
+            bindings = <&kp>, <&kp>;
+        };
+
+        lt_to_layer_0: lt_to_layer_0 {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            flavor = "tap-preferred";
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <100>;
+            bindings = <&mo>, <&to_layer_0>;
+        };
+
+        lt_scroll: layer-tap-scroll {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <175>;
+            flavor = "balanced";
+            bindings = <&mo>, <&kp>;
+        };
+
+        lt_to_layer_0_space: lt_to_layer_0_space {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            flavor = "tap-preferred";
+            quick-tap-ms = <150>;
+            require-prior-idle-ms = <100>;
+            bindings = <&mo>, <&to_layer_0>;
+        };
+    };
+};
+
+// Hold: NUM; tap: num-word; double-tap: sticky NUM.
+ZMK_HOLD_TAP(smart_num,
+    bindings = <&mo>, <&num_dance>;
+    flavor = "balanced";
+    tapping-term-ms = <200>;
+    quick-tap-ms = <175>;
+)
+
+ZMK_TAP_DANCE(num_dance,
+    bindings = <&num_word 2>, <&sl 2>;
+    tapping-term-ms = <200>;
+)
+
+// ARROW + screenshot key becomes an Alt-Tab window swapper.
+ZMK_TRI_STATE(swapper,
+    bindings = <&kt LALT>, <&kp TAB>, <&kt LALT>;
+    ignored-key-positions = <6 15>;
+    ignored-layers = <3>;
+    end-on-layer-deactivation = <3>;
+    timeout-ms = <1000>;
+)

@@ -80,8 +80,29 @@ DT_INST_FOREACH_STATUS_OKAY(OS_SELECT_DEFINE)
 #define DT_DRV_COMPAT roba_behavior_host_os
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
+#define ROBA_UNICODE_SELECT_MODE 0xffffff
+
+struct host_os_config {
+    const char *unicode_dev;
+    uint32_t linux_unicode_mode;
+    uint32_t windows_unicode_mode;
+};
+
+static int host_os_sync_unicode(const struct host_os_config *config,
+                                struct zmk_behavior_binding_event event) {
+    struct zmk_behavior_binding binding = {
+        .behavior_dev = config->unicode_dev,
+        .param1 = ROBA_UNICODE_SELECT_MODE,
+        .param2 = windows_mode ? config->windows_unicode_mode : config->linux_unicode_mode,
+    };
+    return zmk_behavior_invoke_binding(&binding, event, true);
+}
+
 static int host_os_pressed(struct zmk_behavior_binding *binding,
                            struct zmk_behavior_binding_event event) {
+    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct host_os_config *config = dev->config;
+
     switch (binding->param1) {
     case ROBA_OS_LINUX:
         windows_mode = false;
@@ -94,6 +115,11 @@ static int host_os_pressed(struct zmk_behavior_binding *binding,
         break;
     default:
         return -EINVAL;
+    }
+
+    int err = host_os_sync_unicode(config, event);
+    if (err < 0) {
+        return err;
     }
     return ZMK_BEHAVIOR_OPAQUE;
 }
@@ -129,7 +155,12 @@ static const struct behavior_driver_api host_os_api = {
 };
 
 #define HOST_OS_DEFINE(n)                                                                           \
-    BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, NULL, POST_KERNEL,                                   \
+    static const struct host_os_config host_config_##n = {                                          \
+        .unicode_dev = DEVICE_DT_NAME(DT_INST_PHANDLE(n, unicode_behavior)),                        \
+        .linux_unicode_mode = DT_INST_PROP_OR(n, linux_unicode_mode, 1),                             \
+        .windows_unicode_mode = DT_INST_PROP_OR(n, windows_unicode_mode, 3),                         \
+    };                                                                                               \
+    BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, &host_config_##n, POST_KERNEL,                      \
                             CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &host_os_api);
 
 DT_INST_FOREACH_STATUS_OKAY(HOST_OS_DEFINE)

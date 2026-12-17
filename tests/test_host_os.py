@@ -1,6 +1,4 @@
-"""Native behavior tests plus checks of both host macro sequences."""
-import ctypes as C
-import ctypes.util
+"""Firmware configuration, keymap layout and native host-OS behavior tests."""
 from pathlib import Path
 import re
 import shutil
@@ -11,52 +9,153 @@ import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+LAYER_NAMES = [
+    "BASE", "FUNCTION", "NUM", "ARROW", "MOUSE",
+    "SCROLL", "SERVICE", "SNIPE", "GAMING", "ACCENTS",
+]
+
+
+def read_keymap_source():
+    parts = [(ROOT / "config/roBa.keymap").read_text()]
+    for path in sorted((ROOT / "config/roBa").glob("*.dtsi")):
+        parts.append(path.read_text())
+    return "\n".join(parts)
+
+
+def parse_layers():
+    text = (ROOT / "config/roBa/layers.dtsi").read_text()
+    layers = {}
+    sensors = {}
+    for match in re.finditer(r"ZMK_LAYER\((\w+),\n(.*?)\n\)", text, re.S):
+        name, body = match.group(1), match.group(2)
+        lines = [line.strip() for line in body.splitlines() if line.strip()]
+        if lines and lines[-1].startswith("&inc_dec_kp"):
+            sensors[name] = lines.pop()
+            lines[-1] = lines[-1].rstrip(",")
+        tokens = " ".join(lines).split()
+        bindings = []
+        for token in tokens:
+            if token.startswith("&"):
+                bindings.append(token)
+            else:
+                bindings[-1] += " " + token
+        layers[name] = bindings
+    return layers, sensors
 
 
 class HostOsTests(unittest.TestCase):
-    def test_os_shortcuts_and_browser_encoder(self):
-        source = (ROOT/'config/roBa.keymap').read_text()
+    def test_os_shortcuts_and_encoder(self):
+        source = (ROOT / "config/roBa/behaviors.dtsi").read_text()
         pairs = {
-            'mc_redo': ('LC(LS(Z))', 'LC(Y)'),
-            'mc_task_manager': ('LG(ESC)', 'LC(LS(ESC))'),
-            'mc_screenshot': ('LG(LS(PRINTSCREEN))', 'LG(LS(S))'),
-            **{f'mc_task_{i}': (f'LG(NUMBER_{i})', f'LS(LG(NUMBER_{i}))')
+            "mc_redo": ("LC(LS(Z))", "LC(Y)"),
+            "mc_task_manager": ("LG(ESC)", "LC(LS(ESC))"),
+            "mc_screenshot": ("LG(LS(PRINTSCREEN))", "LG(LS(S))"),
+            **{f"mc_task_{i}": (f"LG(NUMBER_{i})", f"LS(LG(NUMBER_{i}))")
                for i in range(1, 7)},
         }
         for name, keys in pairs.items():
-            for host, key in zip(('linux', 'windows'), keys):
+            for host, key in zip(("linux", "windows"), keys):
                 with self.subTest(name=name, host=host):
-                    body = re.search(rf'{name}_{host}: {name}_{host} \{{(.*?)\n        \}};', source, re.S)[1]
-                    self.assertEqual(re.findall(r'<&kp ([^>]+)>', body), [key])
-            self.assertRegex(source, rf'{name}: {name} \{{\s+compatible = "roba,behavior-os-select";\s+#binding-cells = <0>;\s+bindings = <&{name}_linux>, <&{name}_windows>;')
-        service = source.split('        SERVICE {')[1].split('>;')[0]
-        bindings = re.findall(r'&\w+(?: [^&\n]+)?', service)
-        self.assertEqual(len(bindings), 43)
-        self.assertEqual(bindings[0].strip(), '&mc_task_manager')
-        self.assertEqual([b.strip() for b in bindings[22:28]],
-                         [f'&mc_task_{i}' for i in range(1, 7)])
-        self.assertEqual([b.strip() for b in bindings[17:20]],
-                         ['&trans', '&trans', '&mc_clipboard_history'])
-        for name, key in [('mc_clipboard_history', 'LG(V)')]:
-            body = re.search(rf'{name}: {name} \{{(.*?)\n        \}};', source, re.S)[1]
-            self.assertEqual(re.findall(r'<&kp ([^>]+)>', body), [key])
-        default = source.split('        default_layer {')[1].split('>;')[0]
-        self.assertIn('&mc_screenshot', default)
-        arrow = source.split('        ARROW {')[1].split('        MOUSE {')[0]
-        self.assertIn('&mc_redo', arrow)
-        for name, key in [('mc_copy', 'C'), ('mc_paste', 'V'), ('mc_cut', 'X')]:
-            body = re.search(rf'{name}: {name} \{{(.*?)\n        \}};', source, re.S)[1]
-            self.assertIn(f'&{name}', arrow)
-            # Existing macros hold Ctrl and tap the letter, preserving physical Shift.
-            self.assertEqual(re.findall(r'<&kp ([^>]+)>', body), ['LCTRL', key, 'LCTRL'])
-        self.assertNotIn('mc_terminal_copy', source)
-        self.assertNotIn('mc_terminal_paste', source)
-        self.assertIn('sensor-bindings = <&inc_dec_kp LC(PAGE_DOWN) LC(PAGE_UP)>;', arrow)
+                    body = re.search(rf"{name}_{host}: {name}_{host} \{{(.*?)\n        \}};", source, re.S)[1]
+                    self.assertEqual(re.findall(r"<&kp ([^>]+)>", body), [key])
+            self.assertRegex(
+                source,
+                rf'{name}: {name} \{{\s+compatible = "roba,behavior-os-select";\s+#binding-cells = <0>;\s+bindings = <&{name}_linux>, <&{name}_windows>;',
+            )
+        for name, key in [("mc_clipboard_history", "LG(V)")]:
+            body = re.search(rf"{name}: {name} \{{(.*?)\n        \}};", source, re.S)[1]
+            self.assertEqual(re.findall(r"<&kp ([^>]+)>", body), [key])
+        for name, key in [("mc_copy", "C"), ("mc_paste", "V"), ("mc_cut", "X")]:
+            body = re.search(rf"{name}: {name} \{{(.*?)\n        \}};", source, re.S)[1]
+            self.assertEqual(re.findall(r"<&kp ([^>]+)>", body), ["LCTRL", key, "LCTRL"])
+        self.assertNotIn("mc_terminal_copy", source)
+        self.assertNotIn("mc_terminal_paste", source)
+        layers, sensors = parse_layers()
+        self.assertEqual(sensors["ARROW"], "&inc_dec_kp LC(PAGE_DOWN) LC(PAGE_UP)")
+        self.assertEqual(sensors["BASE"], "&inc_dec_kp C_VOLUME_UP C_VOLUME_DOWN")
+        self.assertIn("&mc_redo", layers["ARROW"])
+        self.assertIn("&mc_cut", layers["ARROW"])
+        self.assertIn("&mc_copy", layers["ARROW"])
+        self.assertIn("&mc_paste", layers["ARROW"])
+
+    def test_layers_and_accents(self):
+        layers, sensors = parse_layers()
+        self.assertEqual(list(layers), LAYER_NAMES)
+        for name, bindings in layers.items():
+            self.assertEqual(len(bindings), 43, name)
+        self.assertEqual(set(sensors), {"BASE", "FUNCTION", "NUM", "ARROW", "GAMING"})
+
+        base = layers["BASE"]
+        self.assertEqual(base[15], "&mc_screenshot")
+        self.assertEqual(base[38], "&smart_num 2 0")
+        self.assertEqual(base[7], "&lt_scroll 5 I")
+        self.assertEqual(base[39], "&lt_to_layer_0_space 3 SPACE")
+        self.assertEqual(layers["ARROW"][15], "&swapper")
+
+        service = layers["SERVICE"]
+        self.assertEqual(service[4], "&host_os ROBA_OS_TOGGLE")
+        self.assertEqual([service[i] for i in range(22, 28)],
+                         [f"&mc_task_{i}" for i in range(1, 7)])
+        self.assertEqual(service[17], "&uc UC_SET_LINUX")
+        self.assertEqual(service[18], "&uc UC_SET_LINUX_ALT")
+        self.assertEqual(service[20], "&uc UC_SET_WIN_COMPOSE")
+        self.assertEqual(service[21], "&uc UC_SET_WIN_ALT")
+        self.assertEqual(service[29], "&uc UC_SET_MACOS")
+        self.assertEqual(service[30], "&uc UC_SET_EMACS")
+
+        accents = layers["ACCENTS"]
+        expected = {
+            0: ("0xE2", "0xC2"), 1: ("0xE8", "0xC8"), 2: ("0xE9", "0xC9"),
+            3: ("0xEA", "0xCA"), 4: ("0x20AC", "0"), 5: ("0xB2", "0xB3"),
+            6: ("0xF9", "0xD9"), 7: ("0xEE", "0xCE"), 8: ("0xF4", "0xD4"),
+            9: ("0x153", "0x152"), 10: ("0xE0", "0xC0"), 11: ("0xEB", "0xCB"),
+            12: ("0xFC", "0xDC"), 13: ("0xFF", "0x178"), 14: ("0xE6", "0xC6"),
+            15: ("0xAB", "0"), 16: ("0xBB", "0"), 17: ("0xFB", "0xDB"),
+            18: ("0x2019", "0"), 19: ("0xEF", "0xCF"), 24: ("0xE7", "0xC7"),
+        }
+        for pos in range(43):
+            if pos in expected:
+                lo, hi = expected[pos]
+                self.assertEqual(accents[pos], f"&uc {lo} {hi}", pos)
+            else:
+                self.assertEqual(accents[pos], "&trans", pos)
+        self.assertEqual(accents[34:], ["&trans"] * 9)
+
+        source = read_keymap_source()
+        for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
+                        "mc_seln", "automouse-layer", "scroll-layers", "snipe-layers"):
+            self.assertNotIn(removed, source, removed)
+        self.assertIn("default-mode = <UC_MODE_LINUX>;", source)
+        self.assertIn("windows-unicode-mode = <UC_MODE_WIN_COMPOSE>;", source)
+        for definition in ("smart_num", "num_dance", "swapper", "host_os:", "lt_to_layer_0:"):
+            self.assertIn(definition, source)
+        self.assertIn("ignored-key-positions = <6 15>;", source)
+        self.assertIn("ignored-layers = <3>;", source)
+        self.assertIn("end-on-layer-deactivation = <3>;", source)
+        self.assertIn("timeout-ms = <1000>;", source)
+        self.assertIn("&swapper", source)  # bound in layers
+        self.assertIn("&num_word 2", source)
+
+    def test_combos_preserved(self):
+        combos = (ROOT / "config/roBa/combos.dtsi").read_text()
+        expected = [
+            "ZMK_COMBO(tab, &kp TAB, 11 12, 0, 40, 175)",
+            "ZMK_COMBO(shift_tab, &kp LS(TAB), 12 13, 0, 40, 175)",
+            "ZMK_COMBO(double_quotation, &kp DOUBLE_QUOTES, 20 21, ROBA_ALL_LAYERS, 40, 175)",
+            "ZMK_COMBO(mb1, &mkp MB1, 18 19, ROBA_ALL_LAYERS, 40, 100)",
+            "ZMK_COMBO(mb2, &mkp MB2, 19 20, ROBA_ALL_LAYERS, 40, 100)",
+            "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 0)",
+            "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 40, 175)",
+            "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 40, 175)",
+        ]
+        for line in expected:
+            self.assertIn(line, combos)
+        self.assertEqual(len(re.findall(r"^ZMK_COMBO\(", combos, re.M)), 8)
 
     def test_runtime_dispatch(self):
-        compiler = shutil.which('cc')
+        compiler = shutil.which("cc")
         if not compiler:
-            self.skipTest('C compiler unavailable')
+            self.skipTest("C compiler unavailable")
         stub = r'''
 #pragma once
 #include <stdbool.h>
@@ -75,6 +174,8 @@ class HostOsTests(unittest.TestCase):
 #define DT_INST_FOREACH_STATUS_OKAY(f) CAT(INSTANCES_,DT_DRV_COMPAT)(f)
 #define DT_INST_PROP_LEN(n,p) 2
 #define DT_INST_PHANDLE_BY_IDX(n,p,i) ((i) == 0 ? "linux" : "windows")
+#define DT_INST_PHANDLE(n,p) "uc"
+#define DT_INST_PROP_OR(n,p,d) (d)
 #define DEVICE_DT_NAME(node) (node)
 #define BEHAVIOR_DT_INST_DEFINE(n,init,pm,d,c,level,prio,a) \
  static const struct device CAT(DT_DRV_COMPAT,n) = {.data=d,.config=c,.api=a}
@@ -109,7 +210,10 @@ static struct zmk_behavior_binding_event last_event;
 static bool last_pressed;
 static int result;
 const struct device *zmk_behavior_get_binding(const char *name) {
- return strcmp(name,"a") == 0 ? &roba_behavior_os_select0 : &roba_behavior_os_select1;
+ if (strcmp(name,"a") == 0) return &roba_behavior_os_select0;
+ if (strcmp(name,"b") == 0) return &roba_behavior_os_select1;
+ if (strcmp(name,"host") == 0) return &roba_behavior_host_os0;
+ return 0;
 }
 int zmk_behavior_invoke_binding(const struct zmk_behavior_binding *b,
                                 struct zmk_behavior_binding_event e, bool p) {
@@ -117,7 +221,7 @@ int zmk_behavior_invoke_binding(const struct zmk_behavior_binding *b,
 }
 int zmk_behavior_get_empty_param_metadata(const struct device *d, struct behavior_parameter_metadata *m) { return 0; }
 int main(void) {
- struct zmk_behavior_binding a={.behavior_dev="a"}, b={.behavior_dev="b"}, mode={0};
+ struct zmk_behavior_binding a={.behavior_dev="a"}, b={.behavior_dev="b"}, mode={.behavior_dev="host"};
  struct zmk_behavior_binding_event e={.position=22,.timestamp=123,.source=1};
  assert(!windows_mode);
  assert(os_select_pressed(&a,e)==0 && !strcmp(last->behavior_dev,"linux") && last_pressed);
@@ -125,6 +229,7 @@ int main(void) {
  assert(os_select_pressed(&a,e)==-EBUSY);
  mode.param1=ROBA_OS_WINDOWS;
  assert(host_os_pressed(&mode,e)==0 && windows_mode);
+ assert(!strcmp(last->behavior_dev,"uc") && last->param1==0xffffff && last->param2==3);
  assert(os_select_pressed(&b,e)==0 && !strcmp(last->behavior_dev,"windows"));
  assert(os_select_released(&a,e)==0 && !strcmp(last->behavior_dev,"linux") && !last_pressed);
  assert(os_select_released(&b,e)==0 && !strcmp(last->behavior_dev,"windows"));
@@ -132,10 +237,13 @@ int main(void) {
  assert(host_os_released(&mode,e)==0 && windows_mode);
  mode.param1=ROBA_OS_TOGGLE;
  assert(host_os_pressed(&mode,e)==0 && !windows_mode);
+ assert(!strcmp(last->behavior_dev,"uc") && last->param2==1);
  assert(host_os_released(&mode,e)==0 && !windows_mode);
  assert(host_os_pressed(&mode,e)==0 && windows_mode);
+ assert(last->param2==3);
  mode.param1=ROBA_OS_LINUX;
  assert(host_os_pressed(&mode,e)==0 && !windows_mode);
+ assert(last->param2==1);
  assert(host_os_pressed(&mode,e)==0 && !windows_mode);
  mode.param1=99;
  assert(host_os_pressed(&mode,e)==-EINVAL && !windows_mode);
@@ -150,80 +258,108 @@ int main(void) {
 '''
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
-            (temp/'stub.h').write_text(stub)
-            for header in ['zephyr/device.h', 'drivers/behavior.h', 'zmk/behavior.h']:
-                path = temp/header
+            (temp / "stub.h").write_text(stub)
+            for header in ["zephyr/device.h", "drivers/behavior.h", "zmk/behavior.h"]:
+                path = temp / header
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('#include "stub.h"\n')
-            (temp/'main.c').write_text(harness)
+            (temp / "main.c").write_text(harness)
             for metadata in [0, 1]:
                 with self.subTest(metadata=metadata):
-                    subprocess.run([compiler, '-std=c11', '-Wall', '-Wextra', '-Werror',
-                                    '-Wno-unused-parameter', f'-DTEST_METADATA={metadata}',
-                                    f'-I{temp}', f'-I{ROOT / "include"}', f'-I{ROOT / "src"}',
-                                    str(temp/'main.c'), '-o', str(temp/'test')], check=True)
-                    subprocess.run([str(temp/'test')], check=True)
+                    subprocess.run([
+                        compiler, "-std=c11", "-Wall", "-Wextra", "-Werror",
+                        "-Wno-unused-parameter", f"-DTEST_METADATA={metadata}",
+                        f"-I{temp}", f"-I{ROOT / 'include'}", f"-I{ROOT / 'src'}",
+                        str(temp / "main.c"), "-o", str(temp / "test"),
+                    ], check=True)
+                    subprocess.run([str(temp / "test")], check=True)
 
-    def test_macro_sequences_and_layer_positions(self):
-        source = (ROOT/'config/roBa.keymap').read_text()
-        windows = dict(re.findall(r'ac_(\w+)_windows: ac_\w+_windows \{(.*?)\n        \};', source, re.S))
-        linux = dict(re.findall(r'ac_(\w+)_linux: ac_\w+_linux \{(.*?)\n        \};', source, re.S))
-        self.assertEqual(len(windows), 30)
-        self.assertEqual(windows.keys(), linux.keys())
-        for name, body in windows.items():
-            char = re.search(r'label = "(.*?)"', body)[1]
-            digits = ''.join(re.findall(r'<&kp KP_NUMBER_(\d)>', body))
-            self.assertEqual(digits, f'{char.encode("cp1252")[0]:04}', name)
-            self.assertRegex(source, rf'ac_{name}: ac_{name} \{{\s+compatible = "roba,behavior-os-select";\s+#binding-cells = <0>;\s+bindings = <&ac_{name}_linux>, <&ac_{name}_windows>;')
-        drawer = yaml.safe_load((ROOT/'keymap-drawer/roBa.yaml').read_text())
-        service = source.split('        SERVICE {')[1].split('>;')[0]
-        self.assertEqual(len(re.findall(r'&\w+', service)), 43)
-        self.assertEqual(len(drawer['layers']['SERVICE']), 43)
-        self.assertEqual(drawer['layers']['SERVICE'][2:5], [{'t': '▽', 'type': 'trans'}, {'t': '▽', 'type': 'trans'}, {'t': 'OS', 'h': 'toggle'}])
-        self.assertEqual(re.findall(r'&host_os (\w+)', service), ['ROBA_OS_TOGGLE'])
-        self.assertIn('CONFIG_PMW3610_MOVEMENT_THRESHOLD=2', (ROOT/'boards/shields/roBa/roBa_R.conf').read_text())
+    def test_manifest_and_build_targets(self):
+        west = yaml.safe_load((ROOT / "config/west.yml").read_text())
+        projects = {p["name"]: p for p in west["manifest"]["projects"]}
+        pins = {
+            "zmk": "4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85",
+            "zephyr": "10ba6d0cb38bc3d258775d27982f707599320085",
+            "zmk-helpers": "7bcba18fc8df27303eb92a435d33ea870cc51f98",
+            "zmk-auto-layer": "b50d514219c5ad61198f9a8be137c59d0674b11c",
+            "zmk-unicode": "a1ee16236de5f912a57cd4fe619b0d63b94ea9e5",
+            "zmk-tri-state": "c08969627245adeddbcdb6dfc1a4c167c04160e2",
+            "zmk-keybeacon": "2082ac9366de6baf30065e45351700aee4f8dfbc",
+        }
+        for name, sha in pins.items():
+            self.assertIn(name, projects)
+            self.assertEqual(projects[name]["revision"], sha, name)
+            self.assertRegex(projects[name]["revision"], r"^[0-9a-f]{40}$")
+        self.assertEqual(projects["zmk-helpers"]["path"], "modules/zmk/helpers")
+        self.assertEqual(projects["zmk-auto-layer"]["path"], "modules/zmk/auto-layer")
+        self.assertEqual(projects["zmk-unicode"]["path"], "modules/zmk/unicode")
+        self.assertEqual(projects["zmk-tri-state"]["path"], "modules/zmk/tri-state")
+        self.assertNotIn("zmk-pmw3610-driver", projects)
+        self.assertNotIn("kumamuk-git", (ROOT / "config/west.yml").read_text())
 
-    def test_linux_compose(self):
-        library = ctypes.util.find_library('xkbcommon')
-        if not library:
-            self.skipTest('libxkbcommon unavailable')
-        lib = C.CDLL(library)
-        def function(name, result, args):
-            f = getattr(lib, name)
-            f.restype, f.argtypes = result, args
-            return f
-        ptr, integer, string = C.c_void_p, C.c_int, C.c_char_p
-        context = function('xkb_context_new', ptr, [integer])(0)
-        table = function('xkb_compose_table_new_from_locale', ptr, [ptr, string, integer])(context, b'en_US.UTF-8', 0)
-        if not table:
-            self.skipTest('en_US.UTF-8 Compose table unavailable')
-        state = function('xkb_compose_state_new', ptr, [ptr, integer])(table, 0)
-        reset = function('xkb_compose_state_reset', None, [ptr])
-        feed = function('xkb_compose_state_feed', integer, [ptr, C.c_uint])
-        keysym = function('xkb_keysym_from_name', C.c_uint, [string, integer])
-        status = function('xkb_compose_state_get_status', integer, [ptr])
-        get = function('xkb_compose_state_get_utf8', integer, [ptr, ptr, C.c_size_t])
-        aliases = {'K_APPLICATION': 'Multi_key', 'GRAVE': 'grave', 'SQT': 'apostrophe',
-                   'CARET': 'asciicircum', 'COMMA': 'comma', 'DOUBLE_QUOTES': 'quotedbl', 'EQUAL': 'equal',
-                   'NUMBER_2': '2'}
-        source = (ROOT/'config/roBa.keymap').read_text()
-        macros = re.findall(r'ac_(\w+)_linux: ac_\w+_linux \{(.*?)\n        \};', source, re.S)
-        self.assertEqual(len(macros), 30)
-        for name, body in macros:
-            reset(state)
-            for code in re.findall(r'<&kp ([^>]+)>', body):
-                symbol = aliases.get(code, code[3:-1] if code.startswith('LS(') else code.lower())
-                key = keysym(symbol.encode(), 0)
-                self.assertNotEqual(key, 0, code)
-                feed(state, key)
-            buf = C.create_string_buffer(32)
-            get(state, buf, 32)
-            self.assertEqual(status(state), 2, name)
-            self.assertEqual(buf.value.decode(), re.search(r'label = "(.*?)"', body)[1], name)
-        function('xkb_compose_state_unref', None, [ptr])(state)
-        function('xkb_compose_table_unref', None, [ptr])(table)
-        function('xkb_context_unref', None, [ptr])(context)
+        build = yaml.safe_load((ROOT / "build.yaml").read_text())
+        self.assertEqual(len(build["include"]), 3)
+        self.assertEqual({e["shield"] for e in build["include"]},
+                         {"roBa_R", "roBa_L", "settings_reset"})
+        self.assertEqual({e["board"] for e in build["include"]}, {"xiao_ble//zmk"})
+
+    def test_trackball_official_driver(self):
+        overlay = (ROOT / "boards/shields/roBa/roBa_R.overlay").read_text()
+        self.assertIn('compatible = "pixart,pmw3610";', overlay)
+        for required in ("motion-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;",
+                         "zephyr,axis-x = <INPUT_REL_X>;",
+                         "zephyr,axis-y = <INPUT_REL_Y>;",
+                         "res-cpi = <800>;", "invert-y;", "smart-mode;"):
+            self.assertIn(required, overlay)
+        for removed in ("irq-gpios", "snipe-layers", "CONFIG_PMW3610"):
+            self.assertNotIn(removed, overlay)
+        self.assertRegex(overlay, r"input-processors = <&zip_temp_layer 4 700>;")
+        self.assertRegex(overlay, r"scroller: scroller \{\s+layers = <5>;\s+input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform \(INPUT_TRANSFORM_Y_INVERT\)>;")
+        self.assertRegex(overlay, r"sniper: sniper \{\s+layers = <7>;\s+input-processors = <&zip_xy_scaler 3 8>;")
+        self.assertNotRegex(overlay, r"\bprocess-next\s*;")
+        self.assertLess(overlay.index("scroller: scroller"), overlay.index("sniper: sniper"))
+        conf = (ROOT / "boards/shields/roBa/roBa_R.conf").read_text()
+        self.assertNotIn("CONFIG_PMW3610", conf)
+        self.assertIn("CONFIG_INPUT_PMW3610=y", conf)
+        self.assertNotIn("CONFIG_ZMK_POINTING", (ROOT / "boards/shields/roBa/roBa_L.conf").read_text())
+
+    def test_workflows_docs_and_hygiene(self):
+        build_yml = (ROOT / ".github/workflows/build.yml").read_text()
+        self.assertIn("4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85", build_yml)
+        self.assertIn("concurrency:", build_yml)
+        draw = (ROOT / ".github/workflows/draw.yml").read_text()
+        self.assertIn("a44809b8cc718cbff646641f49a8f71a9368336d", draw)
+        self.assertIn('install_version: "0.23.0"', draw)
+        self.assertIn('"boards/shields/roBa/roBa.dtsi"', draw)
+        self.assertNotIn("config/roBa.dtsi", draw)
+        self.assertIn('"config/roBa/**"', draw)
+        self.assertIn('"config/roBa.json"', draw)
+        test_yml = (ROOT / ".github/workflows/test.yml").read_text()
+        for text in ("unittest discover", "pytest", "bash -n", "cmake -S host/keybeacon-widget/native"):
+            self.assertIn(text, test_yml)
+        drawer = yaml.safe_load((ROOT / "keymap-drawer/config.yaml").read_text())
+        includes = drawer["parse_config"]["zmk_additional_includes"]
+        for path in ("config", "modules/zmk/helpers/include", "modules/zmk/unicode/include",
+                     "modules/zmk/unicode/dts", "modules/zmk/auto-layer/dts"):
+            self.assertIn(path, includes)
+        raw = drawer["parse_config"]["raw_binding_map"]
+        self.assertIn("&uc 0xE2 0xC2", raw)
+        self.assertIn("&uc UC_SET_WIN_COMPOSE", raw)
+        self.assertIn("&smart_num 2 0", raw)
+        self.assertIn("&swapper", raw)
+        self.assertFalse(any(key.startswith("&ac_") for key in raw))
+        zmk_yml = (ROOT / "boards/shields/roBa/roBa.zmk.yml").read_bytes()
+        self.assertFalse(zmk_yml.startswith(b"\xef\xbb\xbf"))
+        self.assertIn("requires: [xiao_ble]", zmk_yml.decode())
+        self.assertFalse((ROOT / "boards/shields/roBa/roBa.keymap").exists())
+        layout = yaml.safe_load((ROOT / "config/roBa.json").read_text())
+        sensors = {s["identifier"] for s in layout.get("sensors", [])}
+        self.assertNotIn("right_encoder", sensors)
+        self.assertTrue((ROOT / "LICENSE").exists())
+        gitignore = (ROOT / ".gitignore").read_text()
+        for entry in (".venv/", "build/", ".pytest_cache/", "*.uf2"):
+            self.assertIn(entry, gitignore)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

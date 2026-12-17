@@ -1,0 +1,17 @@
+# All key positions except the two explicit single-layer combos.
+#define ROBA_ALL_LAYERS 0 1 2 3 4 5 6 7 8 9
+
+ZMK_COMBO(tab, &kp TAB, 11 12, 0, 40, 175)
+ZMK_COMBO(shift_tab, &kp LS(TAB), 12 13, 0, 40, 175)
+ZMK_COMBO(double_quotation, &kp DOUBLE_QUOTES, 20 21, ROBA_ALL_LAYERS, 40, 175)
+
+// Layer-independent mouse clicks: work on every layer, even after the
+// AutoMouse layer expired. require-prior-idle-ms only tracks keyboard key
+// taps, so it suppresses fast jk/kl rolls without delaying a click after
+// using the ball. Holding the chord holds the mouse button.
+ZMK_COMBO(mb1, &mkp MB1, 18 19, ROBA_ALL_LAYERS, 40, 100)
+ZMK_COMBO(mb2, &mkp MB2, 19 20, ROBA_ALL_LAYERS, 40, 100)
+
+ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 0)
+ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 40, 175)
+ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 40, 175)

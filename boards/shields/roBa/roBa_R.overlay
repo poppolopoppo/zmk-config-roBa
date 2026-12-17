@@ -1,4 +1,7 @@
 #include "roBa.dtsi"
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <input/processors.dtsi>
+#include <dt-bindings/zmk/input_transform.h>
 
 &default_transform {
     col-offset = <6>;
@@ -15,10 +18,24 @@
 };
 
 / {
-    trackball_listener {
+    // Input listeners: base = normal move + AutoMouse layer 4;
+    // scroller/sniper overrides intentionally omit process-next so the
+    // base temp-layer chain does not also run while scrolling/sniping.
+    trackball_listener: trackball_listener {
         status = "okay";
         compatible = "zmk,input-listener";
         device = <&trackball>;
+        input-processors = <&zip_temp_layer 4 700>;
+
+        scroller: scroller {
+            layers = <5>;
+            input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;
+        };
+
+        sniper: sniper {
+            layers = <7>;
+            input-processors = <&zip_xy_scaler 3 8>;
+        };
     };
 };
 
@@ -56,7 +73,12 @@
         compatible = "pixart,pmw3610";
         reg = <0>;
         spi-max-frequency = <2000000>;
-        irq-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-        snipe-layers = <7>;
+        motion-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        zephyr,axis-x = <INPUT_REL_X>;
+        zephyr,axis-y = <INPUT_REL_Y>;
+        res-cpi = <800>;
+        // Current hardware orientation: raw X as-is and Y inverted.
+        invert-y;
+        smart-mode;
     };
 };

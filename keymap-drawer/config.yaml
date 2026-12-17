@@ -52,22 +52,35 @@ parse_config:
     '&mc_task_4': {t: 'Task 4', h: 'OS'}
     '&mc_task_5': {t: 'Task 5', h: 'OS'}
     '&mc_task_6': {t: 'Task 6', h: 'OS'}
-    '&ac_agrv': {t: 'à', s: 'À'}
-    '&ac_egrv': {t: 'è', s: 'È'}
-    '&ac_eacu': {t: 'é', s: 'É'}
-    '&ac_ugrv': {t: 'ù', s: 'Ù'}
-    '&ac_ocir': {t: 'ô', s: 'Ô'}
-    '&ac_ccdi': {t: 'ç', s: 'Ç'}
-    '&ac_acir': {t: 'â', s: 'Â'}
-    '&ac_ecir': {t: 'ê', s: 'Ê'}
-    '&ac_icir': {t: 'î', s: 'Î'}
-    '&ac_ucir': {t: 'û', s: 'Û'}
-    '&ac_etrm': {t: 'ë', s: 'Ë'}
-    '&ac_itrm': {t: 'ï', s: 'Ï'}
-    '&ac_utrm': {t: 'ü', s: 'Ü'}
-    '&ac_oe': {t: 'œ', s: 'Œ'}
-    '&ac_euro': '€'
-    '&ac_sup2': '²'
+    '&uc 0xE2 0xC2': {t: 'â', s: 'Â'}
+    '&uc 0xE8 0xC8': {t: 'è', s: 'È'}
+    '&uc 0xE9 0xC9': {t: 'é', s: 'É'}
+    '&uc 0xEA 0xCA': {t: 'ê', s: 'Ê'}
+    '&uc 0x20AC 0': '€'
+    '&uc 0xB2 0xB3': {t: '²', s: '³'}
+    '&uc 0xF9 0xD9': {t: 'ù', s: 'Ù'}
+    '&uc 0xEE 0xCE': {t: 'î', s: 'Î'}
+    '&uc 0xF4 0xD4': {t: 'ô', s: 'Ô'}
+    '&uc 0x153 0x152': {t: 'œ', s: 'Œ'}
+    '&uc 0xE0 0xC0': {t: 'à', s: 'À'}
+    '&uc 0xEB 0xCB': {t: 'ë', s: 'Ë'}
+    '&uc 0xFC 0xDC': {t: 'ü', s: 'Ü'}
+    '&uc 0xFF 0x178': {t: 'ÿ', s: 'Ÿ'}
+    '&uc 0xE6 0xC6': {t: 'æ', s: 'Æ'}
+    '&uc 0xAB 0': '«'
+    '&uc 0xBB 0': '»'
+    '&uc 0xFB 0xDB': {t: 'û', s: 'Û'}
+    '&uc 0x2019 0': '’'
+    '&uc 0xEF 0xCF': {t: 'ï', s: 'Ï'}
+    '&uc 0xE7 0xC7': {t: 'ç', s: 'Ç'}
+    '&uc UC_SET_LINUX': {t: 'UC Lin', h: 'set'}
+    '&uc UC_SET_LINUX_ALT': {t: 'UC LinAlt', h: 'set'}
+    '&uc UC_SET_WIN_COMPOSE': {t: 'UC WinC', h: 'set'}
+    '&uc UC_SET_WIN_ALT': {t: 'UC WinHex', h: 'set'}
+    '&uc UC_SET_MACOS': {t: 'UC Mac', h: 'set'}
+    '&uc UC_SET_EMACS': {t: 'UC Emacs', h: 'set'}
+    '&smart_num 2 0': {t: 'NUM', h: 'smart'}
+    '&swapper': 'AltTab'
     '&host_os ROBA_OS_TOGGLE': {t: OS, h: toggle}
     '&host_os 2': {t: OS, h: toggle}
   sticky_label: sticky
@@ -229,4 +242,9 @@ parse_config:
     TILDE2: '~'
   zmk_combos: {}
   zmk_preamble: '#define KEYMAP_DRAWER'
-  zmk_additional_includes: []
+  zmk_additional_includes:
+    - "config"
+    - "modules/zmk/helpers/include"
+    - "modules/zmk/unicode/include"
+    - "modules/zmk/unicode/dts"
+    - "modules/zmk/auto-layer/dts"

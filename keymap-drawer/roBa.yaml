@@ -39,7 +39,7 @@ layers:
   - LEFT WIN
   - LEFT ALT
   - SERVICE
-  - NUM
+  - {t: NUM, h: smart}
   - {t: '&to_layer_0 SPACE', h: ARROW}
   - BACKSPACE
   - {t: ENTER, h: FUNCTION}
@@ -127,7 +127,7 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
-  - {type: held}
+  - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -148,7 +148,7 @@ layers:
   - Alt+DOWN ARROW
   - Alt+RIGHT ARROW
   - {t: Copy, s: Term Copy}
-  - {t: ▽, type: trans}
+  - AltTab
   - PAGE UP
   - HOME
   - LEFT
@@ -282,11 +282,11 @@ layers:
   - {t: ▽, type: trans}
   - '&bootloader'
   - KP NUMLOCK
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - {t: UC Lin, h: set}
+  - {t: UC LinAlt, h: set}
   - {t: Clipboard, h: Gui+V}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - {t: UC WinC, h: set}
+  - {t: UC WinHex, h: set}
   - {t: Task 1, h: OS}
   - {t: Task 2, h: OS}
   - {t: Task 3, h: OS}
@@ -294,8 +294,8 @@ layers:
   - {t: Task 5, h: OS}
   - {t: Task 6, h: OS}
   - PAUSE BREAK
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - {t: UC Mac, h: set}
+  - {t: UC Emacs, h: set}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
   - BT CLR
@@ -402,20 +402,20 @@ layers:
   - {t: é, s: É}
   - {t: ê, s: Ê}
   - €
-  - ²
+  - {t: ², s: ³}
   - {t: ù, s: Ù}
   - {t: î, s: Î}
   - {t: ô, s: Ô}
   - {t: œ, s: Œ}
   - {t: à, s: À}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
-  - {t: ▽, type: trans}
+  - {t: ë, s: Ë}
+  - {t: ü, s: Ü}
+  - {t: ÿ, s: Ÿ}
+  - {t: æ, s: Æ}
+  - «
+  - »
   - {t: û, s: Û}
-  - {t: ▽, type: trans}
+  - ’
   - {t: ï, s: Ï}
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -441,22 +441,21 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
 combos:
-- p: [11, 12]
-  k: TAB
-  l: [BASE]
-- p: [12, 13]
-  k: Sft+TAB
-  l: [BASE]
 - p: [20, 21]
   k: '"'
+  l: [BASE, FUNCTION, NUM, ARROW, MOUSE, SCROLL, SERVICE, SNIPE, GAMING, ACCENTS]
 - p: [18, 19]
   k: '&mkp MB1'
+  l: [BASE, FUNCTION, NUM, ARROW, MOUSE, SCROLL, SERVICE, SNIPE, GAMING, ACCENTS]
 - p: [19, 20]
   k: '&mkp MB2'
+  l: [BASE, FUNCTION, NUM, ARROW, MOUSE, SCROLL, SERVICE, SNIPE, GAMING, ACCENTS]
 - p: [24, 25]
   k: '='
   l: [BASE, NUM]
 - p: [34, 42]
   k: Ctl+Alt+DELETE
+  l: [BASE, FUNCTION, NUM, ARROW, MOUSE, SCROLL, SERVICE, SNIPE, GAMING, ACCENTS]
 - p: [0, 1, 8, 9]
   k: {t: GAMING, h: toggle}
+  l: [BASE, FUNCTION, NUM, ARROW, MOUSE, SCROLL, SERVICE, SNIPE, GAMING, ACCENTS]

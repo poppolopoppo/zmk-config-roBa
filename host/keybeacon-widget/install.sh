@@ -6,7 +6,6 @@ HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DATA="$HOME/.local/share/keybeacon"
 VENV="$DATA/venv"
 UNIT_DIR="$HOME/.config/systemd/user"
-PLASMOID_ID="org.bek.keybeacon"
 
 echo "==> Python venv: $VENV"
 python3 -m venv "$VENV"
@@ -19,12 +18,7 @@ systemctl --user daemon-reload
 systemctl --user enable keybeacon-daemon.service
 systemctl --user restart keybeacon-daemon.service
 
-echo "==> Plasma widget"
-if kpackagetool6 -t Plasma/Applet -l | grep -qx "$PLASMOID_ID"; then
-    kpackagetool6 -t Plasma/Applet -u "$HERE/plasmoid/$PLASMOID_ID"
-else
-    kpackagetool6 -t Plasma/Applet -i "$HERE/plasmoid/$PLASMOID_ID"
-fi
+bash "$HERE/install-widgets.sh"
 
 cat <<'EOF'
 

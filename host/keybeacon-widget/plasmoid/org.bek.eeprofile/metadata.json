@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPlugin": {
+        "Id": "org.bek.eeprofile",
+        "Name": "Easy Effects Profile",
+        "Description": "Switch Easy Effects output and microphone profiles",
+        "Icon": "audio-speakers",
+        "Version": "1.0",
+        "License": "MIT",
+        "Category": "Multimedia",
+        "EnabledByDefault": true,
+        "Authors": [
+            { "Name": "Bek" }
+        ]
+    }
+}

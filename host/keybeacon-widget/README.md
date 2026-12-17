@@ -10,10 +10,25 @@ daemon + plasmoid for Linux.
 
 ## What you need
 
-- Plasma 6.8 or newer (uses `org.kde.plasma.workspace.dbus`).
+- Plasma 6.8 or newer, CMake 3.21+, a C++17 compiler, Qt 6.6+ (Qml, DBus)
+  and KF6 Config development files.
 - BlueZ running, keyboard paired and connected as a Bluetooth HID device.
 - The `roBa_R` firmware from this repo, which enables the `zmk-keybeacon` module
   (`CONFIG_ZMK_KEYBEACON=y`, keymap characteristic disabled).
+
+## Widget-only updates
+
+Run `bash install-widgets.sh` here to update KeyBeacon without touching the daemon.
+Add `--with-easyeffects` to also install Easy Effects Profile (requires EasyEffects
+and your existing `~/.local/bin/ee-profile` helper). Restart Plasma after updating.
+Keep the installed layout: both applets import the shared native plugin relative
+to their `contents/ui` directory under `$XDG_DATA_HOME/plasma`.
+
+KeyBeacon reads an initial snapshot on startup and service replacement, then
+consumes D-Bus property changes. Easy Effects Profile watches the `[Presets]`
+entries in `$XDG_CONFIG_HOME/easyeffects/db/easyeffectsrc` (default `~/.config`).
+It displays the last saved profiles, including when EasyEffects is stopped.
+Only button clicks launch the helper or EasyEffects.
 
 ## Firmware
 

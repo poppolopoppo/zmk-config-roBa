@@ -1,4 +1,4 @@
-# All key positions except the two explicit single-layer combos.
+// All key positions except the two explicit single-layer combos.
 #define ROBA_ALL_LAYERS 0 1 2 3 4 5 6 7 8 9
 
 ZMK_COMBO(tab, &kp TAB, 11 12, 0, 40, 175)

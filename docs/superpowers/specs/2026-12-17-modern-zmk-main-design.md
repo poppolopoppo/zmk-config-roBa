@@ -145,13 +145,15 @@ accents are therefore intentionally replaced, not kept as a second system.
   path resets active layers and was inherited from the original RoBa config);
   add a comment documenting this and do not change its semantics in this
   migration.
-- Enhance NUM with `zmk-auto-layer`: replace the `&mo 2` thumb binding with a
-  hold-tap/tap-dance wrapper where hold remains `&mo 2`, tap enters
-  `num_word 2`, and double-tap can enter sticky layer 2. Existing NUM layer
-  bindings and indices remain unchanged.
-- Add a `zmk-tri-state` Alt-Tab swapper on a free ARROW-layer position
-  (free `&trans` slot) using `&kt LALT`, `&kp TAB`, `&kt LALT`, with
-  ignored layers/positions so it terminates properly.
+- Enhance NUM with `zmk-auto-layer`: replace the `&mo 2` thumb binding at
+  base position 38 with a hold-tap/tap-dance wrapper where hold remains
+  `&mo 2`, tap enters `num_word 2`, and double-tap enters sticky layer 2.
+  The previous tap action was a no-op; existing NUM layer bindings and
+  indices remain unchanged.
+- Add a `zmk-tri-state` Alt-Tab swapper at ARROW position 15 (currently
+  `&trans`; this is the key that is `&mc_screenshot` on BASE) using
+  `&kt LALT`, `&kp TAB`, `&kt LALT`, with ignored layers/positions so it
+  terminates properly.
 - Remove dead/unused definitions (`hm_l`, `mc_find`, `mc_save`,
   `mc_save_esc`, `mc_seln`, unused accent wrappers) unless a new binding
   uses them; keep all actually bound behaviors.
@@ -164,17 +166,26 @@ accents are therefore intentionally replaced, not kept as a second system.
 - Delete all `ac_*_linux`, `ac_*_windows`, `ac_*_l/u` wrappers and mod-morph
   behaviors for accents; ACCENTS layer keys bind `&uc 0xCP_LOWER 0xCP_UPPER`
   directly with uppercase handled by Shift automatically.
-- Keep existing ACCENTS positions for all currently bound characters
-  (`â è é ê € ² ù î ô œ à û ï ç`), and use free ACCENTS positions for the
-  already-defined-but-unused `ë/Ë`, `ü/Ü`, plus French extras worth having:
-  `ÿ/Ÿ`, `æ/Æ`, `« »`, typographic apostrophe `’`, `³`, and any other
-  desired French punctuation from the free slots. `€`, `²`, `³` use
-  single-case `&uc CP 0`.
+- Keep existing ACCENTS positions for all currently bound characters and bind
+  the orphan `ë/Ë`/`ü/Ü` plus French extras in free slots. Concrete ACCENTS
+  layout:
+  - Row 0 (unchanged positions): Q `â/Â` `0xE2/0xC2`, W `è/È`
+    `0xE8/0xC8`, E `é/É` `0xE9/0xC9`, R `ê/Ê` `0xEA/0xCA`, T `€` `0x20AC/0`,
+    Y `²/³` `0xB2/0xB3` (Shift enhancement), U `ù/Ù` `0xF9/0xD9`, I `î/Î`
+    `0xEE/0xCE`, O `ô/Ô` `0xF4/0xD4`, P `œ/Œ` `0x153/0x152`.
+  - Row 1: A `à/À` `0xE0/0xC0` (existing), S `ë/Ë` `0xEB/0xCB`,
+    D `ü/Ü` `0xFC/0xDC`, F `ÿ/Ÿ` `0xFF/0x178`, G `æ/Æ` `0xE6/0xC6`,
+    position 15 `«` `0xAB/0`, position 16 `»` `0xBB/0`, H `û/Û`
+    `0xFB/0xDB` (existing), J `’` `0x2019/0`, K `ï/Ï` `0xEF/0xCF` (existing);
+    L and `'` stay `&trans`.
+  - Row 2: C `ç/Ç` `0xE7/0xC7` (existing); all other positions stay `&trans`.
 - Configure `&uc` default mode to Linux (`UC_MODE_LINUX`, Ctrl+Shift+U);
   select `UC_MODE_WIN_ALT` (Windows HexNumpad) for Windows by default, with
   SERVICE-layer bindings to switch explicitly to `UC_SET_LINUX`,
   `UC_SET_LINUX_ALT`, `UC_SET_WIN_COMPOSE`, `UC_SET_WIN_ALT`, `UC_SET_MACOS`,
-  `UC_SET_EMACS` as needed.
+  `UC_SET_EMACS` as needed. Place those six explicit mode keys on free
+  SERVICE positions: 17 Linux, 18 Linux-alt, 20 Windows HexNumpad, 21
+  WinCompose, 29 macOS, 30 Emacs; document them in README/AGENTS.
 - Extend `roba,behavior-host-os` (or add a small companion wrapper) so the
   existing `SERVICE+T` host toggle also selects the matching `zmk-unicode`
   input mode (Linux → configured Linux mode, Windows → configured Windows

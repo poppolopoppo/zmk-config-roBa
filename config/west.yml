@@ -2,6 +2,8 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
     - name: urob
       url-base: https://github.com/urob
     - name: ykiewang
@@ -40,6 +42,10 @@ manifest:
       remote: urob
       revision: c08969627245adeddbcdb6dfc1a4c167c04160e2
       path: modules/zmk/tri-state
+    - name: nanopb
+      remote: zephyrproject-rtos
+      revision: 7307ce399b81ddcb3c3a5dc862c52d4754328d38 # via Zephyr optional submanifest
+      path: modules/lib/nanopb
     - name: zmk-keybeacon
       remote: ykiewang
       revision: 2082ac9366de6baf30065e45351700aee4f8dfbc # v1.4.4

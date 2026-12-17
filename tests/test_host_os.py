@@ -284,6 +284,7 @@ int main(void) {
             "zmk-auto-layer": "b50d514219c5ad61198f9a8be137c59d0674b11c",
             "zmk-unicode": "a1ee16236de5f912a57cd4fe619b0d63b94ea9e5",
             "zmk-tri-state": "c08969627245adeddbcdb6dfc1a4c167c04160e2",
+            "nanopb": "7307ce399b81ddcb3c3a5dc862c52d4754328d38",
             "zmk-keybeacon": "2082ac9366de6baf30065e45351700aee4f8dfbc",
         }
         for name, sha in pins.items():

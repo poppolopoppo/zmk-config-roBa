@@ -102,10 +102,6 @@
         status = "disabled";
     };
 
-    &uicr {
-        nfct-pins-as-gpios;
-    };
-
     sensors: sensors {
         compatible = "zmk,keymap-sensors";
         sensors = <&left_encoder>;
@@ -116,6 +112,10 @@
         compatible = "zmk,input-listener";
         status = "disabled";
     };
+};
+
+&uicr {
+    nfct-pins-as-gpios;
 };
 
 &spi0 {

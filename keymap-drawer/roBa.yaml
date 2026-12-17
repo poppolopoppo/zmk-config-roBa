@@ -441,6 +441,12 @@ layers:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
 combos:
+- p: [11, 12]
+  k: TAB
+  l: [BASE]
+- p: [12, 13]
+  k: Sft+TAB
+  l: [BASE]
 - p: [20, 21]
   k: '"'
   l: [BASE, FUNCTION, NUM, ARROW, MOUSE, SCROLL, SERVICE, SNIPE, GAMING, ACCENTS]

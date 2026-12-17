@@ -933,6 +933,33 @@
             label = "€";
         };
 
+        // ² — Linux Compose (^ 2), Windows Alt+0178
+
+        ac_sup2_linux: ac_sup2_linux {
+            wait-ms = <5>;
+            tap-ms = <5>;
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap>, <&kp K_APPLICATION>,
+                <&kp CARET>, <&kp NUMBER_2>;
+            label = "²";
+        };
+
+        ac_sup2_windows: ac_sup2_windows {
+            wait-ms = <5>;
+            tap-ms = <5>;
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>, <&kp LALT>,
+                <&macro_tap>, <&kp KP_NUMBER_0>,
+                <&macro_tap>, <&kp KP_NUMBER_1>,
+                <&macro_tap>, <&kp KP_NUMBER_7>,
+                <&macro_tap>, <&kp KP_NUMBER_8>,
+                <&macro_release>, <&kp LALT>;
+            label = "²";
+        };
+
         mc_find: mc_find {
             label = "Find";
             compatible = "zmk,behavior-macro";
@@ -1454,6 +1481,13 @@
             label = "€";
         };
 
+        ac_sup2: ac_sup2 {
+            compatible = "roba,behavior-os-select";
+            #binding-cells = <0>;
+            bindings = <&ac_sup2_linux>, <&ac_sup2_windows>;
+            label = "²";
+        };
+
         hm_l: homerow-mods-left {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -1759,7 +1793,7 @@
         ACCENTS {
             label = "ACCENTS";
             bindings = <
-&ac_acir  &ac_egrv  &ac_eacu  &ac_ecir  &trans                        &ac_euro  &ac_ugrv  &ac_icir  &ac_ocir  &ac_oe
+&ac_acir  &ac_egrv  &ac_eacu  &ac_ecir  &ac_euro                        &ac_sup2  &ac_ugrv  &ac_icir  &ac_ocir  &ac_oe
 &ac_agrv  &trans    &trans    &trans    &trans    &trans      &trans    &ac_ucir  &trans    &ac_itrm  &trans    &trans
 &trans    &trans    &ac_ccdi  &trans    &trans    &trans      &trans    &trans    &trans    &trans    &trans    &trans
 &trans    &trans    &trans    &trans    &trans    &trans      &trans    &trans                                          &trans

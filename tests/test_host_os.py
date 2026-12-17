@@ -168,7 +168,7 @@ int main(void) {
         source = (ROOT/'config/roBa.keymap').read_text()
         windows = dict(re.findall(r'ac_(\w+)_windows: ac_\w+_windows \{(.*?)\n        \};', source, re.S))
         linux = dict(re.findall(r'ac_(\w+)_linux: ac_\w+_linux \{(.*?)\n        \};', source, re.S))
-        self.assertEqual(len(windows), 29)
+        self.assertEqual(len(windows), 30)
         self.assertEqual(windows.keys(), linux.keys())
         for name, body in windows.items():
             char = re.search(r'label = "(.*?)"', body)[1]
@@ -204,10 +204,11 @@ int main(void) {
         status = function('xkb_compose_state_get_status', integer, [ptr])
         get = function('xkb_compose_state_get_utf8', integer, [ptr, ptr, C.c_size_t])
         aliases = {'K_APPLICATION': 'Multi_key', 'GRAVE': 'grave', 'SQT': 'apostrophe',
-                   'CARET': 'asciicircum', 'COMMA': 'comma', 'DOUBLE_QUOTES': 'quotedbl', 'EQUAL': 'equal'}
+                   'CARET': 'asciicircum', 'COMMA': 'comma', 'DOUBLE_QUOTES': 'quotedbl', 'EQUAL': 'equal',
+                   'NUMBER_2': '2'}
         source = (ROOT/'config/roBa.keymap').read_text()
         macros = re.findall(r'ac_(\w+)_linux: ac_\w+_linux \{(.*?)\n        \};', source, re.S)
-        self.assertEqual(len(macros), 29)
+        self.assertEqual(len(macros), 30)
         for name, body in macros:
             reset(state)
             for code in re.findall(r'<&kp ([^>]+)>', body):

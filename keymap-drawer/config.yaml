@@ -67,6 +67,7 @@ parse_config:
     '&ac_utrm': {t: 'ü', s: 'Ü'}
     '&ac_oe': {t: 'œ', s: 'Œ'}
     '&ac_euro': '€'
+    '&ac_sup2': '²'
     '&host_os ROBA_OS_TOGGLE': {t: OS, h: toggle}
     '&host_os 2': {t: OS, h: toggle}
   sticky_label: sticky

@@ -4,8 +4,8 @@
 ZMK_LAYER(BASE,
     &kp Q  &kp W  &kp E  &kp R  &kp T                               &kp Y  &kp U  &lt_scroll 5 I  &kp O  &kp P
     &kp A  &kp S  &kp D  &kp F  &kp G  &mc_screenshot               &kp MINUS  &kp H  &hm_r RCTRL J  &kp K  &hm_r RALT L  &kp SQT
-    &hm_shift_l LEFT_SHIFT Z  &kp X  &kp C  &kp V  &kp B  &lt_to_layer_0 9 COLON  &lt_to_layer_0 9 SEMICOLON  &kp N  &kp M  &kp COMMA  &kp DOT  &hm_shift_r RIGHT_SHIFT SLASH
-    &kp LCTRL  &kp LEFT_WIN  &kp LEFT_ALT  &mo 6  &smart_num 2 0  &lt_to_layer_0_space 3 SPACE  &kp BACKSPACE  &lt 1 ENTER  &lt_to_layer_0 7 DEL,
+    &hm_shift_l LEFT_SHIFT Z  &kp X  &kp C  &kp V  &kp B  &lt 9 COLON  &lt 9 SEMICOLON  &kp N  &kp M  &kp COMMA  &kp DOT  &hm_shift_r RIGHT_SHIFT SLASH
+    &kp LCTRL  &kp LEFT_WIN  &kp LEFT_ALT  &mo 6  &smart_num 2 0  &lt 3 SPACE  &kp BACKSPACE  &lt 1 ENTER  &lt 7 DEL,
     &inc_dec_kp C_VOLUME_UP C_VOLUME_DOWN
 )
 
@@ -27,8 +27,8 @@ ZMK_LAYER(NUM,
 
 ZMK_LAYER(ARROW,
     &kp ESCAPE  &mc_undo  &kp LA(UP_ARROW)  &mc_redo  &mc_cut                 &mc_save_all  &kp LS(TAB)  &kp UP  &kp TAB  &kp BACKSPACE
-    &kp TAB  &kp LA(LEFT_ARROW)  &kp LA(DOWN_ARROW)  &kp LA(RIGHT_ARROW)  &mc_copy  &swapper  &kp PAGE_UP  &kp HOME  &kp LEFT  &kp DOWN  &kp RIGHT  &kp END
-    &kp LEFT_SHIFT  &kp LG(LEFT_ARROW)  &kp LG(TAB)  &kp LG(RIGHT_ARROW)  &mc_paste  &mc_selall  &kp PAGE_DOWN  &trans  &trans  &trans  &trans  &caps_word
+    &kp TAB  &kp LA(LEFT_ARROW)  &kp LA(DOWN_ARROW)  &kp LA(RIGHT_ARROW)  &mc_copy  &trans  &kp PAGE_UP  &kp HOME  &kp LEFT  &kp DOWN  &kp RIGHT  &kp END
+    &kp LEFT_SHIFT  &kp LG(LEFT_ARROW)  &kp LG(TAB)  &kp LG(RIGHT_ARROW)  &mc_paste  &swapper  &kp PAGE_DOWN  &trans  &trans  &trans  &trans  &caps_word
     &trans  &trans  &trans  &trans  &trans  &trans                 &trans  &trans                    &kp DELETE,
     &inc_dec_kp LC(PAGE_DOWN) LC(PAGE_UP)
 )

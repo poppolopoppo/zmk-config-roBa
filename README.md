@@ -15,7 +15,6 @@ keymap-drawer configuration, tests, and the Linux/KDE KeyBeacon widget stack.
 | ZMK (`main`, Zephyr 4.1) | `4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85` |
 | Zephyr (`v4.1.0+zmk-fixes`) | `10ba6d0cb38bc3d258775d27982f707599320085` |
 | `zmk-helpers` | `7bcba18fc8df27303eb92a435d33ea870cc51f98` |
-| `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` |
 | `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` |
 | `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` |
 | `nanopb` | `7307ce399b81ddcb3c3a5dc862c52d4754328d38` |
@@ -52,8 +51,8 @@ processor layers refer to 4/5/7):
 | --- | --- | --- |
 | 0 | `BASE` | QWERTY, layer access, screenshot/macros, scroll hold on `I`, modifier holds (`J` RCtrl, `L` RAlt, `Z` LShift, `/` RShift) |
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
-| 2 | `NUM` | Numpad + symbols; thumb is smart-NUM: hold layer 2, tap num-word auto-layer, double-tap sticky layer 2 |
-| 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 15 is an Alt-Tab swapper (the screenshot key on BASE) |
+| 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = nothing, double-tap = toggle NUM on/off |
+| 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
 | 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 700 ms timeout) |
 | 5 | `SCROLL` | Trackball scroll (hold `I`) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
@@ -63,9 +62,9 @@ processor layers refer to 4/5/7):
 
 The keymap is split into `config/roBa.keymap` (entry) plus
 `config/roBa/behaviors.dtsi`, `combos.dtsi`, and `layers.dtsi`, using
-`zmk-helpers` macros. Existing bindings/combos are preserved. `lt_to_layer_0`
-keeps its historical tap behavior (`&to 0` then key), which resets active
-layers such as AutoMouse before sending the tapped key.
+`zmk-helpers` macros. Existing bindings/combos are preserved. Layer-taps use
+standard `&lt`; the old `lt_to_layer_0` trick was dropped because `&to 0` on
+tap cleared other active layers (including toggled NUM).
 
 ### ACCENTS layer (`zmk-unicode`)
 
@@ -109,8 +108,8 @@ behavior (central half only):
 
 ARROW-layer encoder switches browser tabs (`Ctrl+PageDown`/`Ctrl+PageUp`).
 Hold Shift with ARROW+Copy/Paste for terminal `Ctrl+Shift+C`/`Ctrl+Shift+V`;
-SERVICE+K opens clipboard history (`Meta+V`). The screenshot key stays at
-position 15; `SERVICE+T` also updates the Unicode input mode as above.
+SERVICE+K opens clipboard history (`Meta+V`). `SERVICE+T` also updates the
+Unicode input mode as above.
 
 ## Build, flash, and test
 

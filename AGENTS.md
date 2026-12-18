@@ -32,7 +32,6 @@ keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
 | `zmkfirmware/zmk` | `4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85` | `main`, Zephyr 4.1; inside KeyBeacon v1.4.4 known-good range |
 | `zephyr` | `10ba6d0cb38bc3d258775d27982f707599320085` | `v4.1.0+zmk-fixes`, explicit override + trimmed imports |
 | `zmk-helpers` | `7bcba18fc8df27303eb92a435d33ea870cc51f98` | path `modules/zmk/helpers` |
-| `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` | path `modules/zmk/auto-layer` |
 | `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` | path `modules/zmk/unicode` |
 | `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` | path `modules/zmk/tri-state` |
 | `nanopb` | `7307ce399b81ddcb3c3a5dc862c52d4754328d38` | required by ZMK Studio, Zephyr optional submanifest |
@@ -77,8 +76,8 @@ KeyBeacon without explicit user approval.
 | --- | --- | --- |
 | 0 | `BASE` | QWERTY; layer-taps; `J` hold RCtrl, `L` hold RAlt, `Z` hold LShift, `/` hold RShift; `I` hold scroll layer 5; `mc_screenshot` at pos 15; NUM thumb pos 38 = `&smart_num 2 0`; COLON/SEMICOLON hold ACCENTS; DEL hold SNIPE |
 | 1 | `FUNCTION` | F1–F13 (ENTER layer-tap) |
-| 2 | `NUM` | Numpad + symbol keys; tap smart-NUM = num-word, double-tap = sticky NUM |
-| 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 15 = `&swapper` Alt-Tab |
+| 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle NUM on/off |
+| 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 27 (base `:`) = `&swapper` Alt-Tab |
 | 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 700` |
 | 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert) |
 | 6 | `SERVICE` | Media, Bluetooth, tasks, bootloader, host OS and Unicode modes |
@@ -86,9 +85,10 @@ KeyBeacon without explicit user approval.
 | 8 | `GAMING` | Plain WASD/number layer; combo Q+W+O+P toggles |
 | 9 | `ACCENTS` | Direct `&uc CP_LOWER CP_UPPER` accents; see below |
 
-- `lt_to_layer_0`/`lt_to_layer_0_space` deliberately implement hold=`&mo`,
-  tap=`&to 0` then key (resets layers, inherited RoBa trick; useful with
-  AutoMouse). Keep semantics unless explicitly tasked.
+- Layer-taps (`COLON`/`SEMICOLON` -> 9, `SPACE` -> 3, `DEL` -> 7, `ENTER` -> 1)
+  use standard `&lt`. The inherited `lt_to_layer_0` (`&to 0` then key) was
+  removed: original kumamuk config used it only for Japanese IME HENKAN/MUHENKAN
+  thumb keys, and `&to 0` on tap would clear toggled/held layers here.
 - `hm_r`: tapping-term 280, balanced, quick-tap 175, prior-idle 175,
   hold-trigger left-hand positions (0–4, 10–15, 22–27, 34–39) + on-release.
   `hm_shift_l/r`: 175ms term.
@@ -110,12 +110,13 @@ KeyBeacon without explicit user approval.
   Default `&uc` mode Linux; `SERVICE+T` selects WinCompose on Windows.
   Host setup: Linux IBus Ctrl+Shift+U (`UC_MODE_LINUX`), Linux-alt fallback;
   Windows WinCompose recommended, HexNumpad registry fallback.
-- `smart_num`: `ZMK_HOLD_TAP` hold `&mo 2`, tap `&num_dance` (`ZMK_TAP_DANCE`
-  tap `&num_word 2`, double-tap `&sl 2`). `&num_word` continue-list includes
-  NUM digits/symbols; `ignore-numbers`.
+- `smart_num`: `ZMK_HOLD_TAP` hold `&mo 2`, tap `&num_dance`
+  (`ZMK_TAP_DANCE` tap `&none`, double-tap `&tog 2`, tapping-term 350 ms).
+  Double-tap toggles NUM on/off; single tap is a no-op.
 - `swapper`: `ZMK_TRI_STATE` bindings `&kt LALT`, `&kp TAB`, `&kt LALT`;
-  ignored-key-positions `<6 15>`, ignored-layers `<3>`,
-  end-on-layer-deactivation `<3>`, timeout 1000 ms.
+  ARROW pos 27 (base `:`), ignored-key-positions `<6 27>`, ignored-layers
+  `<3>`, end-on-layer-deactivation `<3>`, timeout 1000 ms. Position 15
+  (encoder key) is `&trans` on ARROW again; base `&mc_screenshot` stays.
 
 ## Trackball input processors
 

@@ -90,8 +90,13 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(base[15], "&mc_screenshot")
         self.assertEqual(base[38], "&smart_num 2 0")
         self.assertEqual(base[7], "&lt_scroll 5 I")
-        self.assertEqual(base[39], "&lt_to_layer_0_space 3 SPACE")
-        self.assertEqual(layers["ARROW"][15], "&swapper")
+        self.assertEqual(base[27], "&lt 9 COLON")
+        self.assertEqual(base[28], "&lt 9 SEMICOLON")
+        self.assertEqual(base[39], "&lt 3 SPACE")
+        self.assertEqual(base[42], "&lt 7 DEL")
+        self.assertEqual(layers["ARROW"][15], "&trans")
+        self.assertEqual(layers["ARROW"][27], "&swapper")
+        self.assertEqual(layers["ARROW"][28], "&kp PAGE_DOWN")
 
         service = layers["SERVICE"]
         self.assertEqual(service[4], "&host_os ROBA_OS_TOGGLE")
@@ -124,18 +129,20 @@ class HostOsTests(unittest.TestCase):
 
         source = read_keymap_source()
         for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
-                        "mc_seln", "automouse-layer", "scroll-layers", "snipe-layers"):
+                        "mc_seln", "mc_selall", "to_layer_0", "lt_to_layer_0",
+                        "num_word", "automouse-layer", "scroll-layers", "snipe-layers"):
             self.assertNotIn(removed, source, removed)
         self.assertIn("default-mode = <UC_MODE_LINUX>;", source)
         self.assertIn("windows-unicode-mode = <UC_MODE_WIN_COMPOSE>;", source)
-        for definition in ("smart_num", "num_dance", "swapper", "host_os:", "lt_to_layer_0:"):
+        for definition in ("smart_num", "num_dance", "swapper", "host_os:"):
             self.assertIn(definition, source)
-        self.assertIn("ignored-key-positions = <6 15>;", source)
+        self.assertIn("bindings = <&none>, <&tog 2>;", source)
+        self.assertIn("tapping-term-ms = <350>;", source)
+        self.assertIn("ignored-key-positions = <6 27>;", source)
         self.assertIn("ignored-layers = <3>;", source)
         self.assertIn("end-on-layer-deactivation = <3>;", source)
         self.assertIn("timeout-ms = <1000>;", source)
         self.assertIn("&swapper", source)  # bound in layers
-        self.assertIn("&num_word 2", source)
 
     def test_combos_preserved(self):
         combos = (ROOT / "config/roBa/combos.dtsi").read_text()
@@ -291,7 +298,6 @@ int main(void) {
             "zmk": "4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85",
             "zephyr": "10ba6d0cb38bc3d258775d27982f707599320085",
             "zmk-helpers": "7bcba18fc8df27303eb92a435d33ea870cc51f98",
-            "zmk-auto-layer": "b50d514219c5ad61198f9a8be137c59d0674b11c",
             "zmk-unicode": "a1ee16236de5f912a57cd4fe619b0d63b94ea9e5",
             "zmk-tri-state": "c08969627245adeddbcdb6dfc1a4c167c04160e2",
             "nanopb": "7307ce399b81ddcb3c3a5dc862c52d4754328d38",
@@ -302,7 +308,6 @@ int main(void) {
             self.assertEqual(projects[name]["revision"], sha, name)
             self.assertRegex(projects[name]["revision"], r"^[0-9a-f]{40}$")
         self.assertEqual(projects["zmk-helpers"]["path"], "modules/zmk/helpers")
-        self.assertEqual(projects["zmk-auto-layer"]["path"], "modules/zmk/auto-layer")
         self.assertEqual(projects["zmk-unicode"]["path"], "modules/zmk/unicode")
         self.assertEqual(projects["zmk-tri-state"]["path"], "modules/zmk/tri-state")
         self.assertNotIn("zmk-pmw3610-driver", projects)
@@ -357,7 +362,7 @@ int main(void) {
         drawer = yaml.safe_load((ROOT / "keymap-drawer/config.yaml").read_text())
         includes = drawer["parse_config"]["zmk_additional_includes"]
         for path in ("config", "modules/zmk/helpers/include", "modules/zmk/unicode/include",
-                     "modules/zmk/unicode/dts", "modules/zmk/auto-layer/dts"):
+                     "modules/zmk/unicode/dts"):
             self.assertIn(path, includes)
         raw = drawer["parse_config"]["raw_binding_map"]
         self.assertIn("&uc 0xE2 0xC2", raw)

@@ -30,18 +30,6 @@
     default-mode = <UC_MODE_LINUX>;
 };
 
-// Auto-layer NUM: keep the layer alive for all keys emitted by NUM.
-&num_word {
-    continue-list = <
-        BACKSPACE DELETE DOT COMMA PLUS MINUS STAR FSLH EQUAL
-        N0 N1 N2 N3 N4 N5 N6 N7 N8 N9
-        CARET AMPERSAND TILDE LEFT_PARENTHESIS RIGHT_PARENTHESIS UNDERSCORE
-        EXCLAMATION AT_SIGN HASH DOLLAR PERCENT GRAVE LEFT_BRACKET RIGHT_BRACKET
-        LEFT_BRACE RIGHT_BRACE BACKSLASH PIPE
-    >;
-    ignore-numbers;
-};
-
 / {
     macros {
         mc_clipboard_history: mc_clipboard_history {
@@ -63,26 +51,6 @@
             #binding-cells = <0>;
             bindings = <&kp LG(LS(S))>;
             label = "Screenshot (Windows)";
-        };
-
-        to_layer_0: to_layer_0 {
-            compatible = "zmk,behavior-macro-one-param";
-            #binding-cells = <1>;
-            bindings = <&to 0 &macro_param_1to1 &kp MACRO_PLACEHOLDER>;
-            label = "TO_LAYER_0";
-        };
-
-        mc_selall: mc_selall {
-            label = "Select All";
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings =
-                <&macro_press>,
-                <&kp LCTRL>,
-                <&macro_tap>,
-                <&kp A>,
-                <&macro_release>,
-                <&kp LCTRL>;
         };
 
         mc_undo: mc_undo {
@@ -372,16 +340,6 @@
             bindings = <&kp>, <&kp>;
         };
 
-        lt_to_layer_0: lt_to_layer_0 {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            tapping-term-ms = <200>;
-            flavor = "tap-preferred";
-            quick-tap-ms = <150>;
-            require-prior-idle-ms = <100>;
-            bindings = <&mo>, <&to_layer_0>;
-        };
-
         lt_scroll: layer-tap-scroll {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -389,20 +347,10 @@
             flavor = "balanced";
             bindings = <&mo>, <&kp>;
         };
-
-        lt_to_layer_0_space: lt_to_layer_0_space {
-            compatible = "zmk,behavior-hold-tap";
-            #binding-cells = <2>;
-            tapping-term-ms = <200>;
-            flavor = "tap-preferred";
-            quick-tap-ms = <150>;
-            require-prior-idle-ms = <100>;
-            bindings = <&mo>, <&to_layer_0>;
-        };
     };
 };
 
-// Hold: NUM; tap: num-word; double-tap: sticky NUM.
+// Hold: NUM; single tap: nothing; double-tap: toggle NUM layer on/off.
 ZMK_HOLD_TAP(smart_num,
     bindings = <&mo>, <&num_dance>;
     flavor = "balanced";
@@ -411,14 +359,14 @@ ZMK_HOLD_TAP(smart_num,
 )
 
 ZMK_TAP_DANCE(num_dance,
-    bindings = <&num_word 2>, <&sl 2>;
-    tapping-term-ms = <200>;
+    bindings = <&none>, <&tog 2>;
+    tapping-term-ms = <350>;
 )
 
-// ARROW + screenshot key becomes an Alt-Tab window swapper.
+// ARROW + ':' key (base position 27) becomes an Alt-Tab window swapper.
 ZMK_TRI_STATE(swapper,
     bindings = <&kt LALT>, <&kp TAB>, <&kt LALT>;
-    ignored-key-positions = <6 15>;
+    ignored-key-positions = <6 27>;
     ignored-layers = <3>;
     end-on-layer-deactivation = <3>;
     timeout-ms = <1000>;

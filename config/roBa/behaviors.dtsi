@@ -6,19 +6,13 @@
 };
 
 &lt {
-    flavor = "tap-preferred";
+    flavor = "balanced";
     tapping-term-ms = <200>;
-    quick-tap-ms = <150>;
-    require-prior-idle-ms = <100>;
+    quick-tap-ms = <175>;
 };
 
 &sl {
-    release-after-ms = <2000>;
-    quick-release;
-};
-
-&sk {
-    release-after-ms = <2000>;
+    release-after-ms = <900>;
     quick-release;
 };
 
@@ -321,7 +315,7 @@
         hm_shift_l: homerow-mods-shift-left {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            tapping-term-ms = <175>;
+            tapping-term-ms = <200>;
             flavor = "balanced";
             quick-tap-ms = <175>;
             hold-trigger-key-positions = <5 6 7 8 9 16 17 18 19 20 21 28 29 30 31 32 33 40 41 42>;
@@ -332,7 +326,7 @@
         hm_shift_r: homerow-mods-shift-right {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            tapping-term-ms = <175>;
+            tapping-term-ms = <200>;
             flavor = "balanced";
             quick-tap-ms = <175>;
             hold-trigger-key-positions = <0 1 2 3 4 10 11 12 13 14 15 22 23 24 25 26 27 34 35 36 37 38 39>;
@@ -345,6 +339,7 @@
             #binding-cells = <2>;
             tapping-term-ms = <175>;
             flavor = "balanced";
+            quick-tap-ms = <175>;
             bindings = <&mo>, <&kp>;
         };
     };
@@ -369,5 +364,4 @@ ZMK_TRI_STATE(swapper,
     ignored-key-positions = <6 27>;
     ignored-layers = <3>;
     end-on-layer-deactivation = <3>;
-    timeout-ms = <1000>;
 )

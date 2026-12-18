@@ -94,8 +94,8 @@ KeyBeacon without explicit user approval.
   `hm_shift_l/r`: 175ms term.
 - Combos: `tab` (11,12), `shift_tab` (12,13), `double_quotation` (20,21, all
   layers), `mb1` (18,19, all), `mb2` (19,20, all), `eq` (24,25, layers 0/2,
-  prior-idle 0), `ctrl_alt_del` (34,42, all), `gaming` (0,1,8,9, all).
-  Timeouts stay 40 ms; prior-idle 175 (100 for mb1/mb2, 0 for eq).
+  timeout 40, prior-idle 50), `ctrl_alt_del` (34,42, all, timeout 60),
+  `gaming` (0,1,8,9, all, timeout 60). Prior-idle 175 (100 for mb1/mb2).
 - `host_os` behavior (binding cell 1): `ROBA_OS_LINUX/WINDOWS/TOGGLE`;
   central-only `windows_mode`, resets to Linux. Node properties
   `unicode-behavior = <&uc>`, `linux-unicode-mode = <UC_MODE_LINUX>`,

@@ -128,6 +128,10 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(accents[34:], ["&trans"] * 9)
 
         source = read_keymap_source()
+        self.assertIn("flavor = \"balanced\";\n    tapping-term-ms = <200>;\n    quick-tap-ms = <175>;\n};\n\n&sl", source)
+        self.assertNotIn("tapping-term-ms = <175>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions", source)
+        self.assertNotIn("timeout-ms = <1000>;", source)
+        self.assertEqual(source.count("tapping-term-ms = <200>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
         for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
                         "mc_seln", "mc_selall", "to_layer_0", "lt_to_layer_0",
                         "num_word", "automouse-layer", "scroll-layers", "snipe-layers"):
@@ -141,7 +145,7 @@ class HostOsTests(unittest.TestCase):
         self.assertIn("ignored-key-positions = <6 27>;", source)
         self.assertIn("ignored-layers = <3>;", source)
         self.assertIn("end-on-layer-deactivation = <3>;", source)
-        self.assertIn("timeout-ms = <1000>;", source)
+        self.assertNotIn("timeout-ms = <1000>;", source)
         self.assertIn("&swapper", source)  # bound in layers
 
     def test_combos_preserved(self):
@@ -152,9 +156,9 @@ class HostOsTests(unittest.TestCase):
             "ZMK_COMBO(double_quotation, &kp DOUBLE_QUOTES, 20 21, ROBA_ALL_LAYERS, 40, 175)",
             "ZMK_COMBO(mb1, &mkp MB1, 18 19, ROBA_ALL_LAYERS, 40, 100)",
             "ZMK_COMBO(mb2, &mkp MB2, 19 20, ROBA_ALL_LAYERS, 40, 100)",
-            "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 0)",
-            "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 40, 175)",
-            "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 40, 175)",
+            "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 50)",
+            "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 60, 175)",
+            "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 60, 175)",
         ]
         for line in expected:
             self.assertIn(line, combos)

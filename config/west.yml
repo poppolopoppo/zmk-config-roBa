@@ -30,6 +30,10 @@ manifest:
       remote: urob
       revision: 7bcba18fc8df27303eb92a435d33ea870cc51f98
       path: modules/zmk/helpers
+    - name: zmk-auto-layer
+      remote: urob
+      revision: b50d514219c5ad61198f9a8be137c59d0674b11c
+      path: modules/zmk/auto-layer
     - name: zmk-unicode
       remote: urob
       revision: a1ee16236de5f912a57cd4fe619b0d63b94ea9e5

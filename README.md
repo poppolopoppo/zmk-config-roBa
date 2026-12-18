@@ -15,6 +15,7 @@ keymap-drawer configuration, tests, and the Linux/KDE KeyBeacon widget stack.
 | ZMK (`main`, Zephyr 4.1) | `4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85` |
 | Zephyr (`v4.1.0+zmk-fixes`) | `10ba6d0cb38bc3d258775d27982f707599320085` |
 | `zmk-helpers` | `7bcba18fc8df27303eb92a435d33ea870cc51f98` |
+| `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` |
 | `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` |
 | `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` |
 | `nanopb` | `7307ce399b81ddcb3c3a5dc862c52d4754328d38` |
@@ -51,7 +52,7 @@ processor layers refer to 4/5/7):
 | --- | --- | --- |
 | 0 | `BASE` | QWERTY, layer access, screenshot/macros, scroll hold on `I`, modifier holds (`J` RCtrl, `L` RAlt, `Z` LShift, `/` RShift) |
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
-| 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = nothing, double-tap = toggle NUM on/off |
+| 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = num-word, double-tap = sticky layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
 | 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 500 ms timeout) |
 | 5 | `SCROLL` | Trackball scroll (hold `I`) |

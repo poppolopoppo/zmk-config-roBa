@@ -247,3 +247,4 @@ parse_config:
     - "modules/zmk/helpers/include"
     - "modules/zmk/unicode/include"
     - "modules/zmk/unicode/dts"
+    - "modules/zmk/auto-layer/dts"

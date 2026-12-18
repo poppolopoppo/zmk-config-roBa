@@ -345,7 +345,9 @@
     };
 };
 
-// Hold: NUM; single tap: nothing; double-tap: toggle NUM layer on/off.
+// Hold: NUM; single tap: num-word; double-tap: sticky NUM layer.
+// 350ms tap-dance window covers the nested hold-tap delay; upstream 200ms
+// missed normal double-taps here.
 ZMK_HOLD_TAP(smart_num,
     bindings = <&mo>, <&num_dance>;
     flavor = "balanced";
@@ -354,7 +356,7 @@ ZMK_HOLD_TAP(smart_num,
 )
 
 ZMK_TAP_DANCE(num_dance,
-    bindings = <&none>, <&tog 2>;
+    bindings = <&num_word 2>, <&sl 2>;
     tapping-term-ms = <350>;
 )
 

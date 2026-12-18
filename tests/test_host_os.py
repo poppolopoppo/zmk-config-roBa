@@ -134,13 +134,14 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(source.count("tapping-term-ms = <200>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
         for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
                         "mc_seln", "mc_selall", "to_layer_0", "lt_to_layer_0",
-                        "num_word", "automouse-layer", "scroll-layers", "snipe-layers"):
+                        "automouse-layer", "scroll-layers", "snipe-layers"):
             self.assertNotIn(removed, source, removed)
         self.assertIn("default-mode = <UC_MODE_LINUX>;", source)
         self.assertIn("windows-unicode-mode = <UC_MODE_WIN_COMPOSE>;", source)
         for definition in ("smart_num", "num_dance", "swapper", "host_os:"):
             self.assertIn(definition, source)
-        self.assertIn("bindings = <&none>, <&tog 2>;", source)
+        self.assertIn("bindings = <&num_word 2>, <&sl 2>;", source)
+        self.assertIn("#include <behaviors/num_word.dtsi>", source)
         self.assertIn("tapping-term-ms = <350>;", source)
         self.assertIn("ignored-key-positions = <6 27>;", source)
         self.assertIn("ignored-layers = <3>;", source)
@@ -302,6 +303,7 @@ int main(void) {
             "zmk": "4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85",
             "zephyr": "10ba6d0cb38bc3d258775d27982f707599320085",
             "zmk-helpers": "7bcba18fc8df27303eb92a435d33ea870cc51f98",
+            "zmk-auto-layer": "b50d514219c5ad61198f9a8be137c59d0674b11c",
             "zmk-unicode": "a1ee16236de5f912a57cd4fe619b0d63b94ea9e5",
             "zmk-tri-state": "c08969627245adeddbcdb6dfc1a4c167c04160e2",
             "nanopb": "7307ce399b81ddcb3c3a5dc862c52d4754328d38",
@@ -312,6 +314,7 @@ int main(void) {
             self.assertEqual(projects[name]["revision"], sha, name)
             self.assertRegex(projects[name]["revision"], r"^[0-9a-f]{40}$")
         self.assertEqual(projects["zmk-helpers"]["path"], "modules/zmk/helpers")
+        self.assertEqual(projects["zmk-auto-layer"]["path"], "modules/zmk/auto-layer")
         self.assertEqual(projects["zmk-unicode"]["path"], "modules/zmk/unicode")
         self.assertEqual(projects["zmk-tri-state"]["path"], "modules/zmk/tri-state")
         self.assertNotIn("zmk-pmw3610-driver", projects)
@@ -376,7 +379,7 @@ int main(void) {
         drawer = yaml.safe_load((ROOT / "keymap-drawer/config.yaml").read_text())
         includes = drawer["parse_config"]["zmk_additional_includes"]
         for path in ("config", "modules/zmk/helpers/include", "modules/zmk/unicode/include",
-                     "modules/zmk/unicode/dts"):
+                     "modules/zmk/unicode/dts", "modules/zmk/auto-layer/dts"):
             self.assertIn(path, includes)
         raw = drawer["parse_config"]["raw_binding_map"]
         self.assertIn("&uc 0xE2 0xC2", raw)

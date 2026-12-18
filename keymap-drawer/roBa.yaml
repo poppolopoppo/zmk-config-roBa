@@ -28,8 +28,8 @@ layers:
   - C
   - V
   - B
-  - {t: '&to_layer_0 COLON', h: ACCENTS}
-  - {t: '&to_layer_0 SEMICOLON', h: ACCENTS}
+  - {t: ':', h: ACCENTS}
+  - {t: ;, h: ACCENTS}
   - N
   - M
   - ','
@@ -40,10 +40,10 @@ layers:
   - LEFT ALT
   - SERVICE
   - {t: NUM, h: smart}
-  - {t: '&to_layer_0 SPACE', h: ARROW}
+  - {t: SPACE, h: ARROW}
   - BACKSPACE
   - {t: ENTER, h: FUNCTION}
-  - {t: '&to_layer_0 DEL', h: SNIPE}
+  - {t: DEL, h: SNIPE}
   FUNCTION:
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}
@@ -148,7 +148,7 @@ layers:
   - Alt+DOWN ARROW
   - Alt+RIGHT ARROW
   - {t: Copy, s: Term Copy}
-  - AltTab
+  - {t: ▽, type: trans}
   - PAGE UP
   - HOME
   - LEFT
@@ -160,7 +160,7 @@ layers:
   - Gui+TAB
   - Gui+RIGHT ARROW
   - {t: Paste, s: Term Paste}
-  - '&mc_selall'
+  - AltTab
   - PAGE DOWN
   - {t: ▽, type: trans}
   - {t: ▽, type: trans}

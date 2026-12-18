@@ -71,13 +71,13 @@
         reg = <0>;
         spi-max-frequency = <2000000>;
         motion-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-        // RoBa's sensor mounting maps horizontal ball motion to the sensor Y
-        // axis and vertical motion to sensor X: swap the reported HID axes.
-        // invert-y matches the previous software orientation for vertical.
+        // RoBa's sensor mounting swaps physical horizontal/vertical onto the
+        // sensor Y/X axes. Report sensor Y as REL_X and sensor X as REL_Y;
+        // invert sensor X only to get left/right/up/down matching the old driver.
         zephyr,axis-x = <INPUT_REL_Y>;
         zephyr,axis-y = <INPUT_REL_X>;
         res-cpi = <800>;
-        invert-y;
+        invert-x;
         smart-mode;
     };
 };

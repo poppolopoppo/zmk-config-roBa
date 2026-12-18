@@ -29,7 +29,7 @@ verify the KeyBeacon firmware on the right half before moving outside the
 known-good window.
 
 The trackball uses Zephyr's built-in `pixart,pmw3610` input driver (no external
-PMW driver module). `roBa_R.overlay` configures `res-cpi = <800>`, `invert-y`
+PMW driver module). `roBa_R.overlay` configures `res-cpi = <800>`, `invert-x`
 and `smart-mode`, and swaps `zephyr,axis-x`/`axis-y` because RoBa's sensor
 mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
 implement the trackball modes:

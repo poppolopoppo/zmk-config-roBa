@@ -322,7 +322,7 @@ int main(void) {
         for required in ("motion-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;",
                          "zephyr,axis-x = <INPUT_REL_Y>;",
                          "zephyr,axis-y = <INPUT_REL_X>;",
-                         "res-cpi = <800>;", "invert-y;", "smart-mode;"):
+                         "res-cpi = <800>;", "invert-x;", "smart-mode;"):
             self.assertIn(required, overlay)
         for removed in ("irq-gpios", "snipe-layers", "CONFIG_PMW3610"):
             self.assertNotIn(removed, overlay)

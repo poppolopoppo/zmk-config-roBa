@@ -78,7 +78,7 @@ KeyBeacon without explicit user approval.
 | 1 | `FUNCTION` | F1–F13 (ENTER layer-tap) |
 | 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle NUM on/off |
 | 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 27 (base `:`) = `&swapper` Alt-Tab |
-| 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 700` |
+| 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 500` |
 | 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert) |
 | 6 | `SERVICE` | Media, Bluetooth, tasks, bootloader, host OS and Unicode modes |
 | 7 | `SNIPE` | Trackball precisions override (`zip_xy_scaler 3 8`) + mouse buttons |
@@ -121,7 +121,7 @@ KeyBeacon without explicit user approval.
 ## Trackball input processors
 
 `roBa_R.overlay`:
-- base `input-processors = <&zip_temp_layer 4 700>;`
+- base `input-processors = <&zip_temp_layer 4 500>;`
 - `scroller` child: `layers = <5>; input-processors = <&zip_xy_to_scroll_mapper
   &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;`
 - `sniper` child: `layers = <7>; input-processors = <&zip_xy_scaler 3 8>;`

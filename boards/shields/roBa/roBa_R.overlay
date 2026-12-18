@@ -23,7 +23,7 @@
 &trackball_listener {
     status = "okay";
     device = <&trackball>;
-    input-processors = <&zip_temp_layer 4 700>;
+    input-processors = <&zip_temp_layer 4 500>;
 
     scroller: scroller {
         layers = <5>;

@@ -33,7 +33,7 @@ and `smart-mode`, and swaps `zephyr,axis-x`/`axis-y` because RoBa's sensor
 mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
 implement the trackball modes:
 
-- base: movement + `&zip_temp_layer 4 700` (AutoMouse layer 4, 700 ms);
+- base: movement + `&zip_temp_layer 4 500` (AutoMouse layer 4, 500 ms);
 - layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,
   `&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)`;
 - layer 7 (`SNIPE`): `&zip_xy_scaler 3 8` (≈300 CPI equivalent from 800 CPI).
@@ -53,7 +53,7 @@ processor layers refer to 4/5/7):
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
 | 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = nothing, double-tap = toggle NUM on/off |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
-| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 700 ms timeout) |
+| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 500 ms timeout) |
 | 5 | `SCROLL` | Trackball scroll (hold `I`) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
 | 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`) |

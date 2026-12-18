@@ -345,6 +345,11 @@ int main(void) {
         self.assertIn("CONFIG_INPUT_PMW3610=y", conf)
         self.assertNotIn("CONFIG_ZMK_POINTING", (ROOT / "boards/shields/roBa/roBa_L.conf").read_text())
 
+    def test_macro_defaults(self):
+        conf = (ROOT / "boards/shields/roBa/roBa_R.conf").read_text()
+        self.assertIn("CONFIG_ZMK_MACRO_DEFAULT_WAIT_MS=5", conf)
+        self.assertIn("CONFIG_ZMK_MACRO_DEFAULT_TAP_MS=5", conf)
+
     def test_matrix_debounce(self):
         dtsi = (ROOT / "boards/shields/roBa/roBa.dtsi").read_text()
         self.assertIn("debounce-press-ms = <2>;", dtsi)

@@ -129,8 +129,10 @@ KeyBeacon without explicit user approval.
 - No `process-next;` on either override: base temp-layer chain is skipped while
   scrolling/sniping so AutoMouse never activates there. Keep `scroller` before
   `sniper`. Layer matches use "any active layer" in ZMK main.
-- `roBa_R.conf` keeps `CONFIG_INPUT_PMW3610=y`; no old `CONFIG_PMW3610_*`
-  custom driver options. Tune scaler values after hardware test only.
+- `roBa_R.conf` keeps `CONFIG_INPUT_PMW3610=y`, macro defaults `wait-ms`/
+  `tap-ms = 5 ms` (`CONFIG_ZMK_MACRO_DEFAULT_*`), and no old
+  `CONFIG_PMW3610_*` custom driver options. Tune scaler values after hardware
+  test only.
 
 ## KeyBeacon host stack
 

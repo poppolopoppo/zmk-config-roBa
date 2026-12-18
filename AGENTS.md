@@ -17,7 +17,8 @@ keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
   keys (`10 + 12 + 12 + 9`).
 - Left cols: `xiao_d 10,9,8,7`, `gpio0 10,9`; right cols: `xiao_d 10,9,8,7`,
   `gpio0 10` (transform `col-offset = <6>`).
-- Rows: `xiao_d 1,2,3,6`.
+- Rows: `xiao_d 1,2,3,6`. Matrix debounce: `press 2 ms`, `release 5 ms`
+  (scan period default 1 ms).
 - Left encoder: EC11 on `xiao_d 5` (A), `xiao_d 0` (B), 12 steps.
 - Trackball: Zephyr built-in `pixart,pmw3610` on SPI0; SCK `gpio0.5`, shared
   MOSI/MISO `gpio0.4`, CS `gpio0.9`, motion `gpio0.2`, 2 MHz. Overlay config:

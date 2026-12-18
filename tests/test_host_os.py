@@ -345,6 +345,11 @@ int main(void) {
         self.assertIn("CONFIG_INPUT_PMW3610=y", conf)
         self.assertNotIn("CONFIG_ZMK_POINTING", (ROOT / "boards/shields/roBa/roBa_L.conf").read_text())
 
+    def test_matrix_debounce(self):
+        dtsi = (ROOT / "boards/shields/roBa/roBa.dtsi").read_text()
+        self.assertIn("debounce-press-ms = <2>;", dtsi)
+        self.assertIn("debounce-release-ms = <5>;", dtsi)
+
     def test_workflows_docs_and_hygiene(self):
         build_yml = (ROOT / ".github/workflows/build.yml").read_text()
         self.assertIn("4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85", build_yml)

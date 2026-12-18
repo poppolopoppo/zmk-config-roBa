@@ -21,7 +21,8 @@ keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
 - Left encoder: EC11 on `xiao_d 5` (A), `xiao_d 0` (B), 12 steps.
 - Trackball: Zephyr built-in `pixart,pmw3610` on SPI0; SCK `gpio0.5`, shared
   MOSI/MISO `gpio0.4`, CS `gpio0.9`, motion `gpio0.2`, 2 MHz. Overlay config:
-  `zephyr,axis-x/y = INPUT_REL_X/Y`, `res-cpi = <800>`, `invert-y;`,
+  `zephyr,axis-x = <INPUT_REL_Y>`, `zephyr,axis-y = <INPUT_REL_X>` (sensor
+  axes are swapped to match RoBa's mounting), `res-cpi = <800>`, `invert-y;`,
   `smart-mode;`. No external PMW3610 driver module is used.
 
 ## Pinned stack

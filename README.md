@@ -30,7 +30,9 @@ known-good window.
 
 The trackball uses Zephyr's built-in `pixart,pmw3610` input driver (no external
 PMW driver module). `roBa_R.overlay` configures `res-cpi = <800>`, `invert-y`
-and `smart-mode`. ZMK input-processors implement the trackball modes:
+and `smart-mode`, and swaps `zephyr,axis-x`/`axis-y` because RoBa's sensor
+mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
+implement the trackball modes:
 
 - base: movement + `&zip_temp_layer 4 700` (AutoMouse layer 4, 700 ms);
 - layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,

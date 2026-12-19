@@ -15,7 +15,6 @@ keymap-drawer configuration, tests, and the Linux/KDE KeyBeacon widget stack.
 | ZMK (`main`, Zephyr 4.1) | `4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85` |
 | Zephyr (`v4.1.0+zmk-fixes`) | `10ba6d0cb38bc3d258775d27982f707599320085` |
 | `zmk-helpers` | `7bcba18fc8df27303eb92a435d33ea870cc51f98` |
-| `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` |
 | `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` |
 | `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` |
 | `nanopb` | `7307ce399b81ddcb3c3a5dc862c52d4754328d38` |
@@ -34,7 +33,7 @@ and `smart-mode`, and swaps `zephyr,axis-x`/`axis-y` because RoBa's sensor
 mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
 implement the trackball modes:
 
-- base: movement + `&zip_temp_layer 4 500` (AutoMouse layer 4, 500 ms);
+- base: movement + `&zip_temp_layer 4 600` (AutoMouse layer 4, 600 ms);
 - layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,
   `&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)`;
 - layer 7 (`SNIPE`): `&zip_xy_scaler 3 8` (≈300 CPI equivalent from 800 CPI).
@@ -52,9 +51,9 @@ processor layers refer to 4/5/7):
 | --- | --- | --- |
 | 0 | `BASE` | QWERTY, layer access, screenshot/macros, scroll hold on `I`, modifier holds (`J` RCtrl, `L` RAlt, `Z` LShift, `/` RShift) |
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
-| 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = num-word, double-tap = sticky layer 2 |
+| 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = one-shot sticky layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
-| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 500 ms timeout) |
+| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 600 ms timeout) |
 | 5 | `SCROLL` | Trackball scroll (hold `I`) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
 | 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`) |
@@ -63,9 +62,14 @@ processor layers refer to 4/5/7):
 
 The keymap is split into `config/roBa.keymap` (entry) plus
 `config/roBa/behaviors.dtsi`, `combos.dtsi`, and `layers.dtsi`, using
-`zmk-helpers` macros. Existing bindings/combos are preserved. Layer-taps use
-standard `&lt`; the old `lt_to_layer_0` trick was dropped because `&to 0` on
-tap cleared other active layers (including toggled NUM).
+`zmk-helpers` macros. Layer-taps use standard `&lt` (tap-preferred, 200 ms
+term, quick-tap 160, prior-idle 50); `I` uses a tap-preferred scroll hold-tap
+without quick-tap so rolls do not swallow `i` or miss SCROLL. The old
+`lt_to_layer_0` trick was dropped because `&to 0` on tap cleared other active
+layers (including toggled NUM). Smart-NUM single tap is intentionally a no-op
+(double-tap gives a one-shot sticky NUM); the old `&num_word` path was removed
+because the full NUM overlay remapped following letters before auto-layer
+deactivated.
 
 ### ACCENTS layer (`zmk-unicode`)
 

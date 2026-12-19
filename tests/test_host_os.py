@@ -128,10 +128,9 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(accents[34:], ["&trans"] * 9)
 
         source = read_keymap_source()
-        self.assertIn("flavor = \"balanced\";\n    tapping-term-ms = <200>;\n    quick-tap-ms = <175>;\n};\n\n&sl", source)
-        self.assertNotIn("tapping-term-ms = <175>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions", source)
-        self.assertNotIn("timeout-ms = <1000>;", source)
-        self.assertEqual(source.count("tapping-term-ms = <200>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
+        self.assertIn("flavor = \"tap-preferred\";\n    tapping-term-ms = <200>;\n    quick-tap-ms = <160>;\n    require-prior-idle-ms = <50>;\n};\n\n&sl {\n    release-after-ms = <1500>;", source)
+        self.assertEqual(source.count("tapping-term-ms = <185>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
+        self.assertIn('lt_scroll: layer-tap-scroll {\n            compatible = "zmk,behavior-hold-tap";\n            #binding-cells = <2>;\n            tapping-term-ms = <175>;\n            flavor = "tap-preferred";\n            bindings = <&mo>, <&kp>;\n        };', source)
         for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
                         "mc_seln", "mc_selall", "to_layer_0", "lt_to_layer_0",
                         "automouse-layer", "scroll-layers", "snipe-layers"):
@@ -140,13 +139,14 @@ class HostOsTests(unittest.TestCase):
         self.assertIn("windows-unicode-mode = <UC_MODE_WIN_COMPOSE>;", source)
         for definition in ("smart_num", "num_dance", "swapper", "host_os:"):
             self.assertIn(definition, source)
-        self.assertIn("bindings = <&num_word 2>, <&sl 2>;", source)
-        self.assertIn("#include <behaviors/num_word.dtsi>", source)
+        self.assertIn("bindings = <&none>, <&sl 2>;", source)
+        self.assertNotIn("bindings = <&num_word", source)
+        self.assertNotIn("behaviors/num_word.dtsi", source)
         self.assertIn("tapping-term-ms = <350>;", source)
         self.assertIn("ignored-key-positions = <6 27>;", source)
         self.assertIn("ignored-layers = <3>;", source)
         self.assertIn("end-on-layer-deactivation = <3>;", source)
-        self.assertNotIn("timeout-ms = <1000>;", source)
+        self.assertIn("timeout-ms = <1000>;", source)
         self.assertIn("&swapper", source)  # bound in layers
 
     def test_combos_preserved(self):
@@ -157,9 +157,9 @@ class HostOsTests(unittest.TestCase):
             "ZMK_COMBO(double_quotation, &kp DOUBLE_QUOTES, 20 21, ROBA_ALL_LAYERS, 40, 175)",
             "ZMK_COMBO(mb1, &mkp MB1, 18 19, ROBA_ALL_LAYERS, 40, 100)",
             "ZMK_COMBO(mb2, &mkp MB2, 19 20, ROBA_ALL_LAYERS, 40, 100)",
-            "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 50)",
-            "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 60, 175)",
-            "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 60, 175)",
+            "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 25)",
+            "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 50, 175)",
+            "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 50, 175)",
         ]
         for line in expected:
             self.assertIn(line, combos)
@@ -303,7 +303,6 @@ int main(void) {
             "zmk": "4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85",
             "zephyr": "10ba6d0cb38bc3d258775d27982f707599320085",
             "zmk-helpers": "7bcba18fc8df27303eb92a435d33ea870cc51f98",
-            "zmk-auto-layer": "b50d514219c5ad61198f9a8be137c59d0674b11c",
             "zmk-unicode": "a1ee16236de5f912a57cd4fe619b0d63b94ea9e5",
             "zmk-tri-state": "c08969627245adeddbcdb6dfc1a4c167c04160e2",
             "nanopb": "7307ce399b81ddcb3c3a5dc862c52d4754328d38",
@@ -314,9 +313,9 @@ int main(void) {
             self.assertEqual(projects[name]["revision"], sha, name)
             self.assertRegex(projects[name]["revision"], r"^[0-9a-f]{40}$")
         self.assertEqual(projects["zmk-helpers"]["path"], "modules/zmk/helpers")
-        self.assertEqual(projects["zmk-auto-layer"]["path"], "modules/zmk/auto-layer")
         self.assertEqual(projects["zmk-unicode"]["path"], "modules/zmk/unicode")
         self.assertEqual(projects["zmk-tri-state"]["path"], "modules/zmk/tri-state")
+        self.assertNotIn("zmk-auto-layer", projects)
         self.assertNotIn("zmk-pmw3610-driver", projects)
         self.assertNotIn("kumamuk-git", (ROOT / "config/west.yml").read_text())
 
@@ -338,7 +337,7 @@ int main(void) {
             self.assertIn(required, overlay)
         for removed in ("irq-gpios", "snipe-layers", "CONFIG_PMW3610"):
             self.assertNotIn(removed, overlay)
-        self.assertRegex(overlay, r"input-processors = <&zip_temp_layer 4 500>;")
+        self.assertRegex(overlay, r"input-processors = <&zip_temp_layer 4 600>;")
         self.assertRegex(overlay, r"scroller: scroller \{\s+layers = <5>;\s+input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform \(INPUT_TRANSFORM_Y_INVERT\)>;")
         self.assertRegex(overlay, r"sniper: sniper \{\s+layers = <7>;\s+input-processors = <&zip_xy_scaler 3 8>;")
         self.assertNotRegex(overlay, r"\bprocess-next\s*;")
@@ -350,12 +349,12 @@ int main(void) {
 
     def test_macro_defaults(self):
         conf = (ROOT / "boards/shields/roBa/roBa_R.conf").read_text()
-        self.assertIn("CONFIG_ZMK_MACRO_DEFAULT_WAIT_MS=5", conf)
-        self.assertIn("CONFIG_ZMK_MACRO_DEFAULT_TAP_MS=5", conf)
+        self.assertNotIn("CONFIG_ZMK_MACRO_DEFAULT_WAIT_MS", conf)
+        self.assertNotIn("CONFIG_ZMK_MACRO_DEFAULT_TAP_MS", conf)
 
     def test_matrix_debounce(self):
         dtsi = (ROOT / "boards/shields/roBa/roBa.dtsi").read_text()
-        self.assertIn("debounce-press-ms = <2>;", dtsi)
+        self.assertIn("debounce-press-ms = <4>;", dtsi)
         self.assertIn("debounce-release-ms = <5>;", dtsi)
 
     def test_workflows_docs_and_hygiene(self):
@@ -379,8 +378,9 @@ int main(void) {
         drawer = yaml.safe_load((ROOT / "keymap-drawer/config.yaml").read_text())
         includes = drawer["parse_config"]["zmk_additional_includes"]
         for path in ("config", "modules/zmk/helpers/include", "modules/zmk/unicode/include",
-                     "modules/zmk/unicode/dts", "modules/zmk/auto-layer/dts"):
+                     "modules/zmk/unicode/dts"):
             self.assertIn(path, includes)
+        self.assertNotIn("modules/zmk/auto-layer/dts", includes)
         raw = drawer["parse_config"]["raw_binding_map"]
         self.assertIn("&uc 0xE2 0xC2", raw)
         self.assertIn("&uc UC_SET_WIN_COMPOSE", raw)

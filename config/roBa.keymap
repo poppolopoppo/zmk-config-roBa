@@ -5,7 +5,6 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/roba/host-os.h>
 #include <zmk-helpers/helper.h>
-#include <behaviors/num_word.dtsi>
 #include <behaviors/unicode.dtsi>
 
 #include "roBa/behaviors.dtsi"

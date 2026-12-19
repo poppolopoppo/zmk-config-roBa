@@ -6,13 +6,14 @@
 };
 
 &lt {
-    flavor = "balanced";
+    flavor = "tap-preferred";
     tapping-term-ms = <200>;
-    quick-tap-ms = <175>;
+    quick-tap-ms = <160>;
+    require-prior-idle-ms = <50>;
 };
 
 &sl {
-    release-after-ms = <900>;
+    release-after-ms = <1500>;
     quick-release;
 };
 
@@ -315,7 +316,7 @@
         hm_shift_l: homerow-mods-shift-left {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            tapping-term-ms = <200>;
+            tapping-term-ms = <185>;
             flavor = "balanced";
             quick-tap-ms = <175>;
             hold-trigger-key-positions = <5 6 7 8 9 16 17 18 19 20 21 28 29 30 31 32 33 40 41 42>;
@@ -326,7 +327,7 @@
         hm_shift_r: homerow-mods-shift-right {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            tapping-term-ms = <200>;
+            tapping-term-ms = <185>;
             flavor = "balanced";
             quick-tap-ms = <175>;
             hold-trigger-key-positions = <0 1 2 3 4 10 11 12 13 14 15 22 23 24 25 26 27 34 35 36 37 38 39>;
@@ -338,14 +339,15 @@
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             tapping-term-ms = <175>;
-            flavor = "balanced";
-            quick-tap-ms = <175>;
+            flavor = "tap-preferred";
             bindings = <&mo>, <&kp>;
         };
     };
 };
 
-// Hold: NUM; single tap: num-word; double-tap: sticky NUM layer.
+// Hold: NUM; single tap: no-op; double-tap: one-shot sticky NUM layer.
+// Single tap must stay a no-op: &num_word with the full NUM overlay remaps
+// following letters before auto-layer deactivates, causing layer misfires.
 // 350ms tap-dance window covers the nested hold-tap delay; upstream 200ms
 // missed normal double-taps here.
 ZMK_HOLD_TAP(smart_num,
@@ -356,7 +358,7 @@ ZMK_HOLD_TAP(smart_num,
 )
 
 ZMK_TAP_DANCE(num_dance,
-    bindings = <&num_word 2>, <&sl 2>;
+    bindings = <&none>, <&sl 2>;
     tapping-term-ms = <350>;
 )
 
@@ -366,4 +368,5 @@ ZMK_TRI_STATE(swapper,
     ignored-key-positions = <6 27>;
     ignored-layers = <3>;
     end-on-layer-deactivation = <3>;
+    timeout-ms = <1000>;
 )

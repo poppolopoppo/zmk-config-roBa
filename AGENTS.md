@@ -17,7 +17,7 @@ keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
   keys (`10 + 12 + 12 + 9`).
 - Left cols: `xiao_d 10,9,8,7`, `gpio0 10,9`; right cols: `xiao_d 10,9,8,7`,
   `gpio0 10` (transform `col-offset = <6>`).
-- Rows: `xiao_d 1,2,3,6`. Matrix debounce: `press 2 ms`, `release 5 ms`
+- Rows: `xiao_d 1,2,3,6`. Matrix debounce: `press 4 ms`, `release 5 ms`
   (scan period default 1 ms).
 - Left encoder: EC11 on `xiao_d 5` (A), `xiao_d 0` (B), 12 steps.
 - Trackball: Zephyr built-in `pixart,pmw3610` on SPI0; SCK `gpio0.5`, shared
@@ -33,7 +33,6 @@ keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
 | `zmkfirmware/zmk` | `4dd95d7840eb3d5a3f59bb29fbf1ab054715ef85` | `main`, Zephyr 4.1; inside KeyBeacon v1.4.4 known-good range |
 | `zephyr` | `10ba6d0cb38bc3d258775d27982f707599320085` | `v4.1.0+zmk-fixes`, explicit override + trimmed imports |
 | `zmk-helpers` | `7bcba18fc8df27303eb92a435d33ea870cc51f98` | path `modules/zmk/helpers` |
-| `zmk-auto-layer` | `b50d514219c5ad61198f9a8be137c59d0674b11c` | path `modules/zmk/auto-layer` |
 | `zmk-unicode` | `a1ee16236de5f912a57cd4fe619b0d63b94ea9e5` | path `modules/zmk/unicode` |
 | `zmk-tri-state` | `c08969627245adeddbcdb6dfc1a4c167c04160e2` | path `modules/zmk/tri-state` |
 | `nanopb` | `7307ce399b81ddcb3c3a5dc862c52d4754328d38` | required by ZMK Studio, Zephyr optional submanifest |
@@ -52,7 +51,7 @@ KeyBeacon without explicit user approval.
 | --- | --- |
 | `config/roBa.keymap` | Keymap entry: includes ZMK/module headers + local includes |
 | `config/roBa/behaviors.dtsi` | Property overrides, macros, OS-select wrappers, hold-taps, smart NUM, swapper, host-OS node |
-| `config/roBa/combos.dtsi` | 8 combos via `ZMK_COMBO` (timeouts 40 ms, prior-idle 100/175) |
+| `config/roBa/combos.dtsi` | 8 combos via `ZMK_COMBO` (timeouts 40/50 ms, prior-idle 25/100/175) |
 | `config/roBa/layers.dtsi` | 10 layers via `ZMK_LAYER` (`display-name`), 43 bindings each |
 | `config/roBa.json` | Physical layout for keymap-drawer |
 | `config/west.yml` | Pinned west manifest |
@@ -78,9 +77,9 @@ KeyBeacon without explicit user approval.
 | --- | --- | --- |
 | 0 | `BASE` | QWERTY; layer-taps; `J` hold RCtrl, `L` hold RAlt, `Z` hold LShift, `/` hold RShift; `I` hold scroll layer 5; `mc_screenshot` at pos 15; NUM thumb pos 38 = `&smart_num 2 0`; COLON/SEMICOLON hold ACCENTS; DEL hold SNIPE |
 | 1 | `FUNCTION` | F1–F13 (ENTER layer-tap) |
-| 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = num-word, double-tap = sticky layer 2 |
+| 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = one-shot sticky layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 27 (base `:`) = `&swapper` Alt-Tab |
-| 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 500` |
+| 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 600` |
 | 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert) |
 | 6 | `SERVICE` | Media, Bluetooth, tasks, bootloader, host OS and Unicode modes |
 | 7 | `SNIPE` | Trackball precisions override (`zip_xy_scaler 3 8`) + mouse buttons |
@@ -88,16 +87,17 @@ KeyBeacon without explicit user approval.
 | 9 | `ACCENTS` | Direct `&uc CP_LOWER CP_UPPER` accents; see below |
 
 - Layer-taps (`COLON`/`SEMICOLON` -> 9, `SPACE` -> 3, `DEL` -> 7, `ENTER` -> 1)
-  use standard `&lt`. The inherited `lt_to_layer_0` (`&to 0` then key) was
-  removed: original kumamuk config used it only for Japanese IME HENKAN/MUHENKAN
-  thumb keys, and `&to 0` on tap would clear toggled/held layers here.
+  use standard `&lt` (tap-preferred, 200 ms term, quick-tap 160, prior-idle
+  50). The inherited `lt_to_layer_0` (`&to 0` then key) was removed: original
+  kumamuk config used it only for Japanese IME HENKAN/MUHENKAN thumb keys, and
+  `&to 0` on tap would clear toggled/held layers here.
 - `hm_r`: tapping-term 280, balanced, quick-tap 175, prior-idle 175,
   hold-trigger left-hand positions (0–4, 10–15, 22–27, 34–39) + on-release.
-  `hm_shift_l/r`: 175ms term.
+  `hm_shift_l/r`: 185ms term.
 - Combos: `tab` (11,12), `shift_tab` (12,13), `double_quotation` (20,21, all
   layers), `mb1` (18,19, all), `mb2` (19,20, all), `eq` (24,25, layers 0/2,
-  timeout 40, prior-idle 50), `ctrl_alt_del` (34,42, all, timeout 60),
-  `gaming` (0,1,8,9, all, timeout 60). Prior-idle 175 (100 for mb1/mb2).
+  timeout 40, prior-idle 25), `ctrl_alt_del` (34,42, all, timeout 50),
+  `gaming` (0,1,8,9, all, timeout 50). Prior-idle 175 (100 for mb1/mb2).
 - `host_os` behavior (binding cell 1): `ROBA_OS_LINUX/WINDOWS/TOGGLE`;
   central-only `windows_mode`, resets to Linux. Node properties
   `unicode-behavior = <&uc>`, `linux-unicode-mode = <UC_MODE_LINUX>`,
@@ -113,9 +113,13 @@ KeyBeacon without explicit user approval.
   Host setup: Linux IBus Ctrl+Shift+U (`UC_MODE_LINUX`), Linux-alt fallback;
   Windows WinCompose recommended, HexNumpad registry fallback.
 - `smart_num`: `ZMK_HOLD_TAP` hold `&mo 2`, tap `&num_dance`
-  (`ZMK_TAP_DANCE` tap `&num_word 2`, double-tap `&sl 2`, tapping-term 350 ms;
-  upstream default `num_word` continue-list; `&sl` release-after 900 ms).
-  Hold = NUM, tap = num-word, double-tap = one-shot sticky NUM.
+  (`ZMK_TAP_DANCE` tap `&none`, double-tap `&sl 2`, tapping-term 350 ms;
+  `&sl` release-after 1500 ms, quick-release). Hold = NUM, single tap =
+  no-op, double-tap = one-shot sticky NUM. Single tap stays a no-op so
+  accidental taps cannot activate the full NUM overlay via `&num_word`;
+  `zmk-auto-layer` is not used.
+- `lt_scroll`: tap-preferred, 175 ms term, no quick-tap, `&mo`/`&kp`.
+  Hold `I` momentarily enables SCROLL; tap types `i` without roll misfires.
 - `swapper`: `ZMK_TRI_STATE` bindings `&kt LALT`, `&kp TAB`, `&kt LALT`;
   ARROW pos 27 (base `:`), ignored-key-positions `<6 27>`, ignored-layers
   `<3>`, end-on-layer-deactivation `<3>`, timeout 1000 ms. Position 15
@@ -124,17 +128,17 @@ KeyBeacon without explicit user approval.
 ## Trackball input processors
 
 `roBa_R.overlay`:
-- base `input-processors = <&zip_temp_layer 4 500>;`
+- base `input-processors = <&zip_temp_layer 4 600>;`
 - `scroller` child: `layers = <5>; input-processors = <&zip_xy_to_scroll_mapper
   &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;`
 - `sniper` child: `layers = <7>; input-processors = <&zip_xy_scaler 3 8>;`
 - No `process-next;` on either override: base temp-layer chain is skipped while
   scrolling/sniping so AutoMouse never activates there. Keep `scroller` before
   `sniper`. Layer matches use "any active layer" in ZMK main.
-- `roBa_R.conf` keeps `CONFIG_INPUT_PMW3610=y`, macro defaults `wait-ms`/
-  `tap-ms = 5 ms` (`CONFIG_ZMK_MACRO_DEFAULT_*`), and no old
-  `CONFIG_PMW3610_*` custom driver options. Tune scaler values after hardware
-  test only.
+- `roBa_R.conf` keeps `CONFIG_INPUT_PMW3610=y` and no old `CONFIG_PMW3610_*`
+  custom driver options. Macro timing uses ZMK defaults (15/30 ms), matching
+  the original non-accent macros; old `CONFIG_ZMK_MACRO_DEFAULT_*` overrides
+  were removed. Tune scaler values after hardware test only.
 
 ## KeyBeacon host stack
 

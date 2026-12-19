@@ -16,7 +16,12 @@ ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 25)
 ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 50, 175)
 ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 50, 175)
 
-// I + O toggles the SCROLL layer on/off on BASE and while SCROLL itself is
-// active, so the same chord can turn it back off. Hold-I remains the quick
-// momentary scroll shortcut.
-ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 5, 40, 175)
+// U + I toggles the persistent MOUSE layer on/off. Active on BASE, MOUSE
+// (including AutoMouse) and SCROLL, so the same chord can turn it back off.
+// Prior-idle 175ms prevents fast u/i typing from firing the chord.
+ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 40, 175)
+
+// I + O toggles the SCROLL layer on/off on BASE, MOUSE (including
+// AutoMouse) and while SCROLL itself is active, so the same chord can turn
+// it back off. Hold-I remains the quick momentary scroll shortcut.
+ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 40, 175)

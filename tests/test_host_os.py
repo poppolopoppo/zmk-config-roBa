@@ -160,11 +160,12 @@ class HostOsTests(unittest.TestCase):
             "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 25)",
             "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 50, 175)",
             "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 50, 175)",
-            "ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 5, 40, 175)",
+            "ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 40, 175)",
+            "ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 40, 175)",
         ]
         for line in expected:
             self.assertIn(line, combos)
-        self.assertEqual(len(re.findall(r"^ZMK_COMBO\(", combos, re.M)), 9)
+        self.assertEqual(len(re.findall(r"^ZMK_COMBO\(", combos, re.M)), 10)
 
     def test_runtime_dispatch(self):
         compiler = shutil.which("cc")

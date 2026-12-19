@@ -51,7 +51,7 @@ processor layers refer to 4/5/7):
 | --- | --- | --- |
 | 0 | `BASE` | QWERTY, layer access, screenshot/macros, scroll hold on `I`, modifier holds (`J` RCtrl, `L` RAlt, `Z` LShift, `/` RShift) |
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
-| 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = one-shot sticky layer 2 |
+| 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
 | 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 600 ms timeout); chord `U`+`I` toggles persistent MOUSE on/off |
 | 5 | `SCROLL` | Trackball scroll (hold `I`; chord `I`+`O` toggles it on/off) |
@@ -66,10 +66,11 @@ The keymap is split into `config/roBa.keymap` (entry) plus
 term, quick-tap 160, prior-idle 50); `I` uses a tap-preferred scroll hold-tap
 without quick-tap so rolls do not swallow `i` or miss SCROLL. The old
 `lt_to_layer_0` trick was dropped because `&to 0` on tap cleared other active
-layers (including toggled NUM). Smart-NUM single tap is intentionally a no-op
-(double-tap gives a one-shot sticky NUM); the old `&num_word` path was removed
-because the full NUM overlay remapped following letters before auto-layer
-deactivated.
+layers (including toggled NUM). Smart-NUM single tap is intentionally a no-op;
+double-tap toggles persistent NUM on/off so multiple NUM characters can be
+chained at speed, and hold gives momentary NUM. The old `&num_word` path was
+removed because the full NUM overlay remapped following letters before
+auto-layer deactivated.
 
 Layer toggles: `U`+`I` toggles the persistent `MOUSE` layer (4) on/off;
 `I`+`O` toggles `SCROLL` (5) on/off. Both chords are active on `BASE`,

@@ -77,7 +77,7 @@ KeyBeacon without explicit user approval.
 | --- | --- | --- |
 | 0 | `BASE` | QWERTY; layer-taps; `J` hold RCtrl, `L` hold RAlt, `Z` hold LShift, `/` hold RShift; `I` hold scroll layer 5; `mc_screenshot` at pos 15; NUM thumb pos 38 = `&smart_num 2 0`; COLON/SEMICOLON hold ACCENTS; DEL hold SNIPE |
 | 1 | `FUNCTION` | F1–F13 (ENTER layer-tap) |
-| 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = one-shot sticky layer 2 |
+| 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 27 (base `:`) = `&swapper` Alt-Tab |
 | 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 600` or persistent toggle `U`+`I` |
 | 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert); hold `I` or toggle with `I`+`O` |
@@ -118,12 +118,12 @@ KeyBeacon without explicit user approval.
   Host setup: Linux IBus Ctrl+Shift+U (`UC_MODE_LINUX`), Linux-alt fallback;
   Windows WinCompose recommended, HexNumpad registry fallback.
 - `smart_num`: `ZMK_HOLD_TAP` hold `&mo 2`, tap `&num_dance`
-  (`ZMK_TAP_DANCE` tap `&none`, double-tap `&sl 2`, tapping-term 350 ms;
-  `&sl` release-after 1500 ms, quick-release). Hold = NUM with no
-  `require-prior-idle-ms` (works immediately mid-typing), single tap =
-  no-op, double-tap = one-shot sticky NUM. Single tap stays a no-op so
-  accidental taps cannot activate the full NUM overlay via `&num_word`;
-  `zmk-auto-layer` is not used.
+  (`ZMK_TAP_DANCE` tap `&none`, double-tap `&tog 2`, tapping-term 350 ms).
+  Hold = NUM with no `require-prior-idle-ms` (works immediately mid-typing),
+  single tap = no-op, double-tap = toggle persistent NUM on/off so multiple
+  NUM characters can be chained at speed (a one-shot `&sl 2` released after
+  the first character). Single tap stays a no-op so accidental taps cannot
+  activate the full NUM overlay via `&num_word`; `zmk-auto-layer` is not used.
 - `lt_scroll`: tap-preferred, 175 ms term, no quick-tap, `&mo`/`&kp`.
   Hold `I` momentarily enables SCROLL; tap types `i` without roll misfires.
 - `swapper`: `ZMK_TRI_STATE` bindings `&kt LALT`, `&kp TAB`, `&kt LALT`;

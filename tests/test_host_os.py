@@ -139,7 +139,7 @@ class HostOsTests(unittest.TestCase):
         self.assertIn("windows-unicode-mode = <UC_MODE_WIN_COMPOSE>;", source)
         for definition in ("smart_num", "num_dance", "swapper", "host_os:"):
             self.assertIn(definition, source)
-        self.assertIn("bindings = <&none>, <&sl 2>;", source)
+        self.assertIn("bindings = <&none>, <&tog 2>;", source)
         self.assertNotIn("bindings = <&num_word", source)
         self.assertNotIn("behaviors/num_word.dtsi", source)
         smart_num = re.search(r"ZMK_HOLD_TAP\(smart_num,\n(.*?)\n\)", source, re.S)[1]

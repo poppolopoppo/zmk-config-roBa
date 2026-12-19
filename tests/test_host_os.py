@@ -142,6 +142,11 @@ class HostOsTests(unittest.TestCase):
         self.assertIn("bindings = <&none>, <&sl 2>;", source)
         self.assertNotIn("bindings = <&num_word", source)
         self.assertNotIn("behaviors/num_word.dtsi", source)
+        smart_num = re.search(r"ZMK_HOLD_TAP\(smart_num,\n(.*?)\n\)", source, re.S)[1]
+        self.assertNotIn("require-prior-idle", smart_num)
+        self.assertIn("flavor = \"balanced\";", smart_num)
+        self.assertIn("tapping-term-ms = <200>;", smart_num)
+        self.assertIn("quick-tap-ms = <175>;", smart_num)
         self.assertIn("tapping-term-ms = <350>;", source)
         self.assertIn("ignored-key-positions = <6 27>;", source)
         self.assertIn("ignored-layers = <3>;", source)
@@ -160,8 +165,8 @@ class HostOsTests(unittest.TestCase):
             "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 25)",
             "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 50, 175)",
             "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 50, 175)",
-            "ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 40, 175)",
-            "ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 40, 175)",
+            "ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 30, 250)",
+            "ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 30, 250)",
         ]
         for line in expected:
             self.assertIn(line, combos)

@@ -51,7 +51,7 @@ KeyBeacon without explicit user approval.
 | --- | --- |
 | `config/roBa.keymap` | Keymap entry: includes ZMK/module headers + local includes |
 | `config/roBa/behaviors.dtsi` | Property overrides, macros, OS-select wrappers, hold-taps, smart NUM, swapper, host-OS node |
-| `config/roBa/combos.dtsi` | 8 combos via `ZMK_COMBO` (timeouts 40/50 ms, prior-idle 25/100/175) |
+| `config/roBa/combos.dtsi` | 9 combos via `ZMK_COMBO` (timeouts 40/50 ms, prior-idle 25/100/175) |
 | `config/roBa/layers.dtsi` | 10 layers via `ZMK_LAYER` (`display-name`), 43 bindings each |
 | `config/roBa.json` | Physical layout for keymap-drawer |
 | `config/west.yml` | Pinned west manifest |
@@ -80,7 +80,7 @@ KeyBeacon without explicit user approval.
 | 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = one-shot sticky layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 27 (base `:`) = `&swapper` Alt-Tab |
 | 4 | `MOUSE` | AutoMouse buttons MB1–MB5; activated by `zip_temp_layer 4 600` |
-| 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert) |
+| 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert); hold `I` or toggle with `I`+`O` |
 | 6 | `SERVICE` | Media, Bluetooth, tasks, bootloader, host OS and Unicode modes |
 | 7 | `SNIPE` | Trackball precisions override (`zip_xy_scaler 3 8`) + mouse buttons |
 | 8 | `GAMING` | Plain WASD/number layer; combo Q+W+O+P toggles |
@@ -97,7 +97,8 @@ KeyBeacon without explicit user approval.
 - Combos: `tab` (11,12), `shift_tab` (12,13), `double_quotation` (20,21, all
   layers), `mb1` (18,19, all), `mb2` (19,20, all), `eq` (24,25, layers 0/2,
   timeout 40, prior-idle 25), `ctrl_alt_del` (34,42, all, timeout 50),
-  `gaming` (0,1,8,9, all, timeout 50). Prior-idle 175 (100 for mb1/mb2).
+  `gaming` (0,1,8,9, all, timeout 50), `scroll_toggle` (7,8, layers 0/5,
+  timeout 40, `&tog 5`). Prior-idle 175 (100 for mb1/mb2).
 - `host_os` behavior (binding cell 1): `ROBA_OS_LINUX/WINDOWS/TOGGLE`;
   central-only `windows_mode`, resets to Linux. Node properties
   `unicode-behavior = <&uc>`, `linux-unicode-mode = <UC_MODE_LINUX>`,

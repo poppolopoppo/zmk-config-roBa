@@ -54,7 +54,7 @@ processor layers refer to 4/5/7):
 | 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = one-shot sticky layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
 | 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 600 ms timeout) |
-| 5 | `SCROLL` | Trackball scroll (hold `I`) |
+| 5 | `SCROLL` | Trackball scroll (hold `I`; chord `I`+`O` toggles it on/off) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
 | 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`) |
 | 8 | `GAMING` | WASD/plain-key gaming layer (combo Q+W+O+P toggles) |

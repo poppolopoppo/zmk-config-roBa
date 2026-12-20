@@ -93,6 +93,8 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(base[27], "&lt 9 COLON")
         self.assertEqual(base[28], "&lt 9 SEMICOLON")
         self.assertEqual(base[39], "&lt 3 SPACE")
+        self.assertEqual(base[40], "&kp BACKSPACE")
+        self.assertEqual(base[41], "&lt 1 ENTER")
         self.assertEqual(base[42], "&lt 7 DEL")
         self.assertEqual(layers["ARROW"][15], "&trans")
         self.assertEqual(layers["ARROW"][27], "&swapper")
@@ -106,6 +108,11 @@ class HostOsTests(unittest.TestCase):
             self.assertEqual(mouse[pos], binding, pos)
         for pos in (39, 40, 41):
             self.assertEqual(mouse[pos], "&trans", pos)
+        for layer in ("SCROLL", "SNIPE"):
+            for pos in (40, 41):
+                self.assertEqual(layers[layer][pos], "&trans", (layer, pos))
+        self.assertEqual(layers["SNIPE"][30], "&mkp MB4")
+        self.assertEqual(layers["SNIPE"][32], "&mkp MB5")
 
         service = layers["SERVICE"]
         self.assertEqual(service[4], "&host_os ROBA_OS_TOGGLE")
@@ -137,7 +144,9 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(accents[34:], ["&trans"] * 9)
 
         source = read_keymap_source()
-        self.assertIn("flavor = \"tap-preferred\";\n    tapping-term-ms = <200>;\n    quick-tap-ms = <150>;\n    require-prior-idle-ms = <100>;\n};\n\n&sl {\n    release-after-ms = <2000>;\n    quick-release;\n};\n\n&sk {\n    release-after-ms = <2000>;", source)
+        self.assertIn("flavor = \"tap-preferred\";\n    tapping-term-ms = <200>;\n    quick-tap-ms = <150>;\n    require-prior-idle-ms = <100>;\n};\n\n&sl {\n    release-after-ms = <2000>;\n    quick-release;\n};\n\n&sk {\n    release-after-ms = <2000>;\n    quick-release;", source)
+        self.assertIn("&mt {\n    tapping-term-ms = <200>;\n    flavor = \"balanced\";\n    quick-tap-ms = <150>;\n    require-prior-idle-ms = <150>;", source)
+        self.assertIn("hm_r: homerow-mods-right {\n            compatible = \"zmk,behavior-hold-tap\";\n            #binding-cells = <2>;\n            tapping-term-ms = <280>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            require-prior-idle-ms = <175>;", source)
         self.assertEqual(source.count("tapping-term-ms = <175>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
         self.assertIn('lt_scroll: layer-tap-scroll {\n            compatible = "zmk,behavior-hold-tap";\n            #binding-cells = <2>;\n            tapping-term-ms = <175>;\n            flavor = "balanced";\n            bindings = <&mo>, <&kp>;\n        };', source)
         for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
@@ -153,9 +162,9 @@ class HostOsTests(unittest.TestCase):
         self.assertNotIn("behaviors/num_word.dtsi", source)
         smart_num = re.search(r"ZMK_HOLD_TAP\(smart_num,\n(.*?)\n\)", source, re.S)[1]
         self.assertNotIn("require-prior-idle", smart_num)
+        self.assertNotIn("quick-tap-ms", smart_num)
         self.assertIn("flavor = \"balanced\";", smart_num)
         self.assertIn("tapping-term-ms = <200>;", smart_num)
-        self.assertIn("quick-tap-ms = <175>;", smart_num)
         self.assertIn("tapping-term-ms = <350>;", source)
         self.assertIn("ignored-key-positions = <6 27>;", source)
         self.assertIn("ignored-layers = <3>;", source)
@@ -387,7 +396,7 @@ int main(void) {
         self.assertIn('"config/roBa/**"', draw)
         self.assertIn('"config/roBa.json"', draw)
         test_yml = (ROOT / ".github/workflows/test.yml").read_text()
-        for text in ("unittest discover", "pytest", "bash -n", "cmake -S host/keybeacon-widget/native",
+        for text in ("unittest discover", "pytest", "bash -n \"$script\"", "for script in", "cmake -S host/keybeacon-widget/native",
                      "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
                      "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
                      "pyyaml==", "pytest=="):

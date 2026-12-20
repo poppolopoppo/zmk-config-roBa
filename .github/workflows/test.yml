@@ -23,7 +23,13 @@ jobs:
       - name: Daemon tests
         run: pytest -q host/keybeacon-widget/daemon/tests
       - name: Shell syntax checks
-        run: bash -n host/keybeacon-widget/install.sh host/keybeacon-widget/uninstall.sh host/keybeacon-widget/install-widgets.sh
+        run: |
+          for script in \
+            host/keybeacon-widget/install.sh \
+            host/keybeacon-widget/uninstall.sh \
+            host/keybeacon-widget/install-widgets.sh; do
+            bash -n "$script"
+          done
       - name: Native plasmoid plugin build check
         run: |
           sudo apt-get update

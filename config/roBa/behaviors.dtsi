@@ -354,15 +354,16 @@
 // Persistent toggle lets multiple NUM characters be chained at speed; a
 // one-shot sticky layer released after the first key and broke fast input.
 // Hold deliberately has no require-prior-idle-ms so NUM can be held
-// immediately while typing. Single tap must stay a no-op: &num_word with the
-// full NUM overlay remaps following letters before auto-layer deactivates,
-// causing layer misfires. 350ms tap-dance window covers the nested hold-tap
-// delay; upstream 200ms missed normal double-taps here.
+// immediately while typing; there is also no quick-tap so a tap followed by
+// holding NUM remains a momentary hold instead of a double-tap toggle.
+// Single tap must stay a no-op: &num_word with the full NUM overlay remaps
+// following letters before auto-layer deactivates, causing layer misfires.
+// 350ms tap-dance window covers the nested hold-tap delay; upstream 200ms
+// missed normal double-taps here.
 ZMK_HOLD_TAP(smart_num,
     bindings = <&mo>, <&num_dance>;
     flavor = "balanced";
     tapping-term-ms = <200>;
-    quick-tap-ms = <175>;
 )
 
 ZMK_TAP_DANCE(num_dance,

@@ -44,6 +44,13 @@ The SCROLL/SNIPE listener overrides intentionally omit `process-next` so
 scrolling/sniping does not re-activate AutoMouse layer 4. Tune the scaler
 values after a hardware smoke test if needed.
 
+Sensor-timing migration exception: `main` used the external PMW3610 driver
+with 125 Hz software polling, 3264 ms RUN downshift and 20 ms REST1 sampling.
+The Zephyr built-in driver is interrupt-driven with its own fixed register
+initialization (~128 ms RUN downshift, ~40 ms REST1). AutoMouse timeout (700 ms)
+matches `main`, but these sensor timing internals are not equivalent; validate
+wake-up/latency on hardware.
+
 ## Keymap
 
 All 10 layer indices and names are stable (KeyBeacon and the trackball
@@ -56,9 +63,9 @@ processor layers refer to 4/5/7):
 | 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
 | 4 | `MOUSE` | AutoMouse mouse buttons (700 ms timeout; J/K/L = MB1/MB3/MB2, M/`.` = MB4/MB5; Space/Enter and other thumb keys stay normal and exit AutoMouse); chord `U`+`I` toggles persistent MOUSE on/off |
-| 5 | `SCROLL` | Trackball scroll (hold `I`; chord `I`+`O` toggles it on/off) |
+| 5 | `SCROLL` | Trackball scroll (hold `I`; chord `I`+`O` toggles it on/off; thumb Backspace/Enter stay normal) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
-| 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`) |
+| 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`; thumb Backspace/Enter stay normal) |
 | 8 | `GAMING` | WASD/plain-key gaming layer (combo Q+W+O+P toggles) |
 | 9 | `ACCENTS` | Direct `zmk-unicode` accents and French extras (hold `:`/`;`) |
 

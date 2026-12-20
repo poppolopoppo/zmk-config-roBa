@@ -80,9 +80,9 @@ KeyBeacon without explicit user approval.
 | 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 27 (base `:`) = `&swapper` Alt-Tab |
 | 4 | `MOUSE` | AutoMouse buttons MB1–MB5 (18/19/20 J/K/L = MB1/MB3/MB2; 30/32 M/`.` = MB4/MB5; 40/41 Backspace/Enter stay normal); activated by `zip_temp_layer 4 700` or persistent toggle `U`+`I` |
-| 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert); hold `I` or toggle with `I`+`O` |
+| 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert); hold `I` or toggle with `I`+`O`; thumb Backspace/Enter stay normal |
 | 6 | `SERVICE` | Media, Bluetooth, tasks, bootloader, host OS and Unicode modes |
-| 7 | `SNIPE` | Trackball precisions override (`zip_xy_scaler 3 8`) + mouse buttons |
+| 7 | `SNIPE` | Trackball precisions override (`zip_xy_scaler 3 8`) + mouse buttons J/K/L, M/. (thumb Backspace/Enter stay normal) |
 | 8 | `GAMING` | Plain WASD/number layer; combo Q+W+O+P toggles |
 | 9 | `ACCENTS` | Direct `&uc CP_LOWER CP_UPPER` accents; see below |
 
@@ -120,8 +120,9 @@ KeyBeacon without explicit user approval.
   Windows WinCompose recommended, HexNumpad registry fallback.
 - `smart_num`: new-mapping behavior `ZMK_HOLD_TAP` hold `&mo 2`, tap
   `&num_dance` (`ZMK_TAP_DANCE` tap `&none`, double-tap `&tog 2`,
-  tapping-term 350 ms). Hold = NUM with no `require-prior-idle-ms` (works
-  immediately mid-typing), single tap = no-op, double-tap = toggle persistent
+  tapping-term 350 ms). Hold = NUM with no `require-prior-idle-ms` and no
+  quick-tap (works immediately mid-typing and tap-then-hold stays momentary),
+  single tap = no-op, double-tap = toggle persistent
   NUM on/off so multiple NUM characters can be chained at speed (a one-shot
   `&sl 2` released after the first character). Single tap stays a no-op so
   accidental taps cannot activate the full NUM overlay via `&num_word`;
@@ -139,8 +140,14 @@ KeyBeacon without explicit user approval.
 - base `input-processors = <&zip_temp_layer 4 700>;` (700 ms matches `main`);
   `&zip_temp_layer` sets `excluded-positions = <18 19 20 30 32>` so any key
   that is not a MOUSE mouse button immediately leaves layer 4 (18/19/20 are
-  J/K/L; 30/32 M/`.`). No `require-prior-idle-ms`; SPACE/ENTER (39/40/41)
-  stay normal keys and deactivate the temporary layer.
+  J/K/L; 30/32 M/`.`). No `require-prior-idle-ms`; SPACE/BACKSPACE/ENTER
+  (positions 39/40/41) stay normal keys and deactivate the temporary layer.
+  SCROLL and SNIPE also leave thumb positions 40/41 transparent.
+- Sensor-timing migration exception: `main`'s external PMW3610 driver used
+  125 Hz software polling, 3264 ms RUN downshift and 20 ms REST1 sampling;
+  the built-in Zephyr driver is interrupt-driven with fixed register init
+  (~128 ms RUN downshift, ~40 ms REST1). AutoMouse timeout matches (700 ms);
+  validate wake-up/latency on hardware.
 - `scroller` child: `layers = <5>; input-processors = <&zip_xy_to_scroll_mapper
   &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;`
 - `sniper` child: `layers = <7>; input-processors = <&zip_xy_scaler 3 8>;`

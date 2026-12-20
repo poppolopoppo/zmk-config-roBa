@@ -33,9 +33,9 @@ and `smart-mode`, and swaps `zephyr,axis-x`/`axis-y` because RoBa's sensor
 mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
 implement the trackball modes:
 
-- base: movement + `&zip_temp_layer 4 600` (AutoMouse layer 4, 600 ms;
-  requires 300 ms keyboard idle and exits on any key except J/K/L positions
-  18/19/20);
+- base: movement + `&zip_temp_layer 4 700` (AutoMouse layer 4, 700 ms,
+  matching `main`; exits on any key that is not mapped to a mouse button on
+  MOUSE: 18/19/20 and 30/32);
 - layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,
   `&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)`;
 - layer 7 (`SNIPE`): `&zip_xy_scaler 3 8` (≈300 CPI equivalent from 800 CPI).
@@ -55,7 +55,7 @@ processor layers refer to 4/5/7):
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
 | 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
-| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 600 ms timeout; J/K/L = MB1/MB3/MB2, M/`.` and Backspace/Enter = MB4/MB5); chord `U`+`I` toggles persistent MOUSE on/off |
+| 4 | `MOUSE` | AutoMouse mouse buttons (700 ms timeout; J/K/L = MB1/MB3/MB2, M/`.` = MB4/MB5; Space/Enter and other thumb keys stay normal and exit AutoMouse); chord `U`+`I` toggles persistent MOUSE on/off |
 | 5 | `SCROLL` | Trackball scroll (hold `I`; chord `I`+`O` toggles it on/off) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
 | 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`) |
@@ -64,9 +64,10 @@ processor layers refer to 4/5/7):
 
 The keymap is split into `config/roBa.keymap` (entry) plus
 `config/roBa/behaviors.dtsi`, `combos.dtsi`, and `layers.dtsi`, using
-`zmk-helpers` macros. Layer-taps use standard `&lt` (tap-preferred, 200 ms
-term, quick-tap 160, prior-idle 50); `I` uses a tap-preferred scroll hold-tap
-without quick-tap so rolls do not swallow `i` or miss SCROLL. The old
+`zmk-helpers` macros. Timings follow `main` except for the new mappings:
+layer-taps use standard `&lt` (tap-preferred, 200 ms term, quick-tap 150,
+prior-idle 100); `I` uses a balanced 175 ms scroll hold-tap without
+quick-tap. The old
 `lt_to_layer_0` trick was dropped because `&to 0` on tap cleared other active
 layers (including toggled NUM). Smart-NUM single tap is intentionally a no-op;
 double-tap toggles persistent NUM on/off so multiple NUM characters can be

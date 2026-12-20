@@ -20,20 +20,17 @@
 // Input listeners: base = normal move + AutoMouse layer 4;
 // scroller/sniper overrides intentionally omit process-next so the
 // base temp-layer chain does not also run while scrolling/sniping.
-// Avoid transient AutoMouse activation from tiny trackball jitter during
-// typing: require 300ms since the last keyboard key before layer 4 can be
-// activated. MOUSE remaps 18/19/20 (J/K/L -> MB1/MB3/MB2), 30/32 (M/. ->
-// MB4/MB5) and 40/41 (BACKSPACE/ENTER -> MB4/MB5); any other key press
-// immediately deactivates the temporary layer.
+// MOUSE remaps 18/19/20 (J/K/L -> MB1/MB3/MB2) and 30/32 (M/. -> MB4/MB5);
+// any other key press (including SPACE/ENTER) immediately deactivates the
+// temporary layer instead of leaving a thumb key mapped to a mouse button.
 &zip_temp_layer {
-    require-prior-idle-ms = <300>;
-    excluded-positions = <18 19 20 30 32 40 41>;
+    excluded-positions = <18 19 20 30 32>;
 };
 
 &trackball_listener {
     status = "okay";
     device = <&trackball>;
-    input-processors = <&zip_temp_layer 4 600>;
+    input-processors = <&zip_temp_layer 4 700>;
 
     scroller: scroller {
         layers = <5>;

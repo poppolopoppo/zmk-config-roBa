@@ -102,9 +102,10 @@ class HostOsTests(unittest.TestCase):
         for pos, binding in {
             18: "&mkp MB1", 19: "&mkp MB3", 20: "&mkp MB2",
             30: "&mkp MB4", 32: "&mkp MB5",
-            40: "&mkp MB4", 41: "&mkp MB5",
         }.items():
             self.assertEqual(mouse[pos], binding, pos)
+        for pos in (39, 40, 41):
+            self.assertEqual(mouse[pos], "&trans", pos)
 
         service = layers["SERVICE"]
         self.assertEqual(service[4], "&host_os ROBA_OS_TOGGLE")
@@ -136,9 +137,9 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(accents[34:], ["&trans"] * 9)
 
         source = read_keymap_source()
-        self.assertIn("flavor = \"tap-preferred\";\n    tapping-term-ms = <200>;\n    quick-tap-ms = <160>;\n    require-prior-idle-ms = <50>;\n};\n\n&sl {\n    release-after-ms = <1500>;", source)
-        self.assertEqual(source.count("tapping-term-ms = <185>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
-        self.assertIn('lt_scroll: layer-tap-scroll {\n            compatible = "zmk,behavior-hold-tap";\n            #binding-cells = <2>;\n            tapping-term-ms = <175>;\n            flavor = "tap-preferred";\n            bindings = <&mo>, <&kp>;\n        };', source)
+        self.assertIn("flavor = \"tap-preferred\";\n    tapping-term-ms = <200>;\n    quick-tap-ms = <150>;\n    require-prior-idle-ms = <100>;\n};\n\n&sl {\n    release-after-ms = <2000>;\n    quick-release;\n};\n\n&sk {\n    release-after-ms = <2000>;", source)
+        self.assertEqual(source.count("tapping-term-ms = <175>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
+        self.assertIn('lt_scroll: layer-tap-scroll {\n            compatible = "zmk,behavior-hold-tap";\n            #binding-cells = <2>;\n            tapping-term-ms = <175>;\n            flavor = "balanced";\n            bindings = <&mo>, <&kp>;\n        };', source)
         for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
                         "mc_seln", "mc_selall", "to_layer_0", "lt_to_layer_0",
                         "automouse-layer", "scroll-layers", "snipe-layers"):
@@ -170,9 +171,9 @@ class HostOsTests(unittest.TestCase):
             "ZMK_COMBO(double_quotation, &kp DOUBLE_QUOTES, 20 21, ROBA_ALL_LAYERS, 40, 175)",
             "ZMK_COMBO(mb1, &mkp MB1, 18 19, ROBA_ALL_LAYERS, 40, 100)",
             "ZMK_COMBO(mb2, &mkp MB2, 19 20, ROBA_ALL_LAYERS, 40, 100)",
-            "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 25)",
-            "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 50, 175)",
-            "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 50, 175)",
+            "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 0)",
+            "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 40, 175)",
+            "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 40, 175)",
             "ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 30, 250)",
             "ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 30, 250)",
         ]
@@ -352,8 +353,9 @@ int main(void) {
             self.assertIn(required, overlay)
         for removed in ("irq-gpios", "snipe-layers", "CONFIG_PMW3610"):
             self.assertNotIn(removed, overlay)
-        self.assertRegex(overlay, r"input-processors = <&zip_temp_layer 4 600>;")
-        self.assertRegex(overlay, r"&zip_temp_layer \{\s+require-prior-idle-ms = <300>;\s+excluded-positions = <18 19 20 30 32 40 41>;\s+\};")
+        self.assertRegex(overlay, r"input-processors = <&zip_temp_layer 4 700>;")
+        self.assertRegex(overlay, r"&zip_temp_layer \{\s+excluded-positions = <18 19 20 30 32>;\s+\};")
+        self.assertNotIn("require-prior-idle-ms", overlay)
         self.assertRegex(overlay, r"scroller: scroller \{\s+layers = <5>;\s+input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform \(INPUT_TRANSFORM_Y_INVERT\)>;")
         self.assertRegex(overlay, r"sniper: sniper \{\s+layers = <7>;\s+input-processors = <&zip_xy_scaler 3 8>;")
         self.assertNotRegex(overlay, r"\bprocess-next\s*;")
@@ -370,8 +372,8 @@ int main(void) {
 
     def test_matrix_debounce(self):
         dtsi = (ROOT / "boards/shields/roBa/roBa.dtsi").read_text()
-        self.assertIn("debounce-press-ms = <4>;", dtsi)
-        self.assertIn("debounce-release-ms = <5>;", dtsi)
+        self.assertNotIn("debounce-press-ms", dtsi)
+        self.assertNotIn("debounce-release-ms", dtsi)
 
     def test_workflows_docs_and_hygiene(self):
         build_yml = (ROOT / ".github/workflows/build.yml").read_text()

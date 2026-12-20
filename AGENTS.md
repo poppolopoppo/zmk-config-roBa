@@ -17,8 +17,8 @@ keymap-drawer outputs, and a Linux/KDE KeyBeacon widget stack.
   keys (`10 + 12 + 12 + 9`).
 - Left cols: `xiao_d 10,9,8,7`, `gpio0 10,9`; right cols: `xiao_d 10,9,8,7`,
   `gpio0 10` (transform `col-offset = <6>`).
-- Rows: `xiao_d 1,2,3,6`. Matrix debounce: `press 4 ms`, `release 5 ms`
-  (scan period default 1 ms).
+- Rows: `xiao_d 1,2,3,6`. Matrix debounce: ZMK defaults `press 5 ms`,
+  `release 5 ms` (scan period default 1 ms), matching `main`.
 - Left encoder: EC11 on `xiao_d 5` (A), `xiao_d 0` (B), 12 steps.
 - Trackball: Zephyr built-in `pixart,pmw3610` on SPI0; SCK `gpio0.5`, shared
   MOSI/MISO `gpio0.4`, CS `gpio0.9`, motion `gpio0.2`, 2 MHz. Overlay config:
@@ -51,7 +51,7 @@ KeyBeacon without explicit user approval.
 | --- | --- |
 | `config/roBa.keymap` | Keymap entry: includes ZMK/module headers + local includes |
 | `config/roBa/behaviors.dtsi` | Property overrides, macros, OS-select wrappers, hold-taps, smart NUM, swapper, host-OS node |
-| `config/roBa/combos.dtsi` | 10 combos via `ZMK_COMBO` (timeouts 30/40/50 ms, prior-idle 25/100/175/250) |
+| `config/roBa/combos.dtsi` | 10 combos via `ZMK_COMBO` (main-baseline combos 40 ms, new toggle combos 30 ms; prior-idle 0/100/175/250) |
 | `config/roBa/layers.dtsi` | 10 layers via `ZMK_LAYER` (`display-name`), 43 bindings each |
 | `config/roBa.json` | Physical layout for keymap-drawer |
 | `config/west.yml` | Pinned west manifest |
@@ -79,7 +79,7 @@ KeyBeacon without explicit user approval.
 | 1 | `FUNCTION` | F1–F13 (ENTER layer-tap) |
 | 2 | `NUM` | Numpad + symbol keys; smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; SPACE layer-tap; pos 27 (base `:`) = `&swapper` Alt-Tab |
-| 4 | `MOUSE` | AutoMouse buttons MB1–MB5 (18/19/20 J/K/L = MB1/MB3/MB2; 30/32 M/`.` = MB4/MB5; 40/41 Backspace/Enter = MB4/MB5); activated by `zip_temp_layer 4 600` or persistent toggle `U`+`I` |
+| 4 | `MOUSE` | AutoMouse buttons MB1–MB5 (18/19/20 J/K/L = MB1/MB3/MB2; 30/32 M/`.` = MB4/MB5; 40/41 Backspace/Enter stay normal); activated by `zip_temp_layer 4 700` or persistent toggle `U`+`I` |
 | 5 | `SCROLL` | Trackball scroll override (`zip_xy_to_scroll_mapper`, scaler 1/16, Y-invert); hold `I` or toggle with `I`+`O` |
 | 6 | `SERVICE` | Media, Bluetooth, tasks, bootloader, host OS and Unicode modes |
 | 7 | `SNIPE` | Trackball precisions override (`zip_xy_scaler 3 8`) + mouse buttons |
@@ -87,22 +87,23 @@ KeyBeacon without explicit user approval.
 | 9 | `ACCENTS` | Direct `&uc CP_LOWER CP_UPPER` accents; see below |
 
 - Layer-taps (`COLON`/`SEMICOLON` -> 9, `SPACE` -> 3, `DEL` -> 7, `ENTER` -> 1)
-  use standard `&lt` (tap-preferred, 200 ms term, quick-tap 160, prior-idle
-  50). The inherited `lt_to_layer_0` (`&to 0` then key) was removed: original
-  kumamuk config used it only for Japanese IME HENKAN/MUHENKAN thumb keys, and
-  `&to 0` on tap would clear toggled/held layers here.
+  use standard `&lt` matching `main`: tap-preferred, 200 ms term, quick-tap
+  150, prior-idle 100; `&sl`/`&sk` release-after 2000 ms. The inherited
+  `lt_to_layer_0` (`&to 0` then key) was removed: original kumamuk config used
+  it only for Japanese IME HENKAN/MUHENKAN thumb keys, and `&to 0` on tap
+  would clear toggled/held layers here.
 - `hm_r`: tapping-term 280, balanced, quick-tap 175, prior-idle 175,
   hold-trigger left-hand positions (0–4, 10–15, 22–27, 34–39) + on-release.
-  `hm_shift_l/r`: 185ms term.
+  `hm_shift_l/r`: 175ms term (matching `main`).
 - Combos: `tab` (11,12), `shift_tab` (12,13), `double_quotation` (20,21, all
   layers), `mb1` (18,19, all), `mb2` (19,20, all), `eq` (24,25, layers 0/2,
-  timeout 40, prior-idle 25), `ctrl_alt_del` (34,42, all, timeout 50),
-  `gaming` (0,1,8,9, all, timeout 50), `mouse_toggle` (6,7, layers 0/4/5,
-  timeout 30, prior-idle 250, `&tog 4`), `scroll_toggle` (7,8, layers 0/4/5,
-  timeout 30, prior-idle 250, `&tog 5`). Prior-idle 175 (100 for mb1/mb2,
-  25 for eq). Both toggle chords are active on BASE, MOUSE (including
-  AutoMouse) and SCROLL so either persistent layer can be switched off and
-  they work together.
+  timeout 40, prior-idle 0), `ctrl_alt_del` (34,42, all, timeout 40),
+  `gaming` (0,1,8,9, all, timeout 40) all match `main`;
+  new `mouse_toggle` (6,7, layers 0/4/5, timeout 30, prior-idle 250, `&tog 4`)
+  and `scroll_toggle` (7,8, layers 0/4/5, timeout 30, prior-idle 250,
+  `&tog 5`). Main prior-idle 175 (100 for mb1/mb2). Both toggle chords are
+  active on BASE, MOUSE (including AutoMouse) and SCROLL so either persistent
+  layer can be switched off and they work together.
 - `host_os` behavior (binding cell 1): `ROBA_OS_LINUX/WINDOWS/TOGGLE`;
   central-only `windows_mode`, resets to Linux. Node properties
   `unicode-behavior = <&uc>`, `linux-unicode-mode = <UC_MODE_LINUX>`,
@@ -117,15 +118,16 @@ KeyBeacon without explicit user approval.
   Default `&uc` mode Linux; `SERVICE+T` selects WinCompose on Windows.
   Host setup: Linux IBus Ctrl+Shift+U (`UC_MODE_LINUX`), Linux-alt fallback;
   Windows WinCompose recommended, HexNumpad registry fallback.
-- `smart_num`: `ZMK_HOLD_TAP` hold `&mo 2`, tap `&num_dance`
-  (`ZMK_TAP_DANCE` tap `&none`, double-tap `&tog 2`, tapping-term 350 ms).
-  Hold = NUM with no `require-prior-idle-ms` (works immediately mid-typing),
-  single tap = no-op, double-tap = toggle persistent NUM on/off so multiple
-  NUM characters can be chained at speed (a one-shot `&sl 2` released after
-  the first character). Single tap stays a no-op so accidental taps cannot
-  activate the full NUM overlay via `&num_word`; `zmk-auto-layer` is not used.
-- `lt_scroll`: tap-preferred, 175 ms term, no quick-tap, `&mo`/`&kp`.
-  Hold `I` momentarily enables SCROLL; tap types `i` without roll misfires.
+- `smart_num`: new-mapping behavior `ZMK_HOLD_TAP` hold `&mo 2`, tap
+  `&num_dance` (`ZMK_TAP_DANCE` tap `&none`, double-tap `&tog 2`,
+  tapping-term 350 ms). Hold = NUM with no `require-prior-idle-ms` (works
+  immediately mid-typing), single tap = no-op, double-tap = toggle persistent
+  NUM on/off so multiple NUM characters can be chained at speed (a one-shot
+  `&sl 2` released after the first character). Single tap stays a no-op so
+  accidental taps cannot activate the full NUM overlay via `&num_word`;
+  `zmk-auto-layer` is not used.
+- `lt_scroll`: balanced, 175 ms term, no quick-tap, `&mo`/`&kp` (matches
+  `main`). Hold `I` momentarily enables SCROLL.
 - `swapper`: `ZMK_TRI_STATE` bindings `&kt LALT`, `&kp TAB`, `&kt LALT`;
   ARROW pos 27 (base `:`), ignored-key-positions `<6 27>`, ignored-layers
   `<3>`, end-on-layer-deactivation `<3>`, timeout 1000 ms. Position 15
@@ -134,11 +136,11 @@ KeyBeacon without explicit user approval.
 ## Trackball input processors
 
 `roBa_R.overlay`:
-- base `input-processors = <&zip_temp_layer 4 600>;`; `&zip_temp_layer` sets
-  `require-prior-idle-ms = <300>` and `excluded-positions = <18 19 20 30 32 40 41>`
-  so trackball jitter cannot activate AutoMouse during typing and any key that
-  is not a MOUSE mouse button immediately leaves layer 4 (18/19/20 are
-  J/K/L; 30/32 M/`.`; 40/41 Backspace/Enter).
+- base `input-processors = <&zip_temp_layer 4 700>;` (700 ms matches `main`);
+  `&zip_temp_layer` sets `excluded-positions = <18 19 20 30 32>` so any key
+  that is not a MOUSE mouse button immediately leaves layer 4 (18/19/20 are
+  J/K/L; 30/32 M/`.`). No `require-prior-idle-ms`; SPACE/ENTER (39/40/41)
+  stay normal keys and deactivate the temporary layer.
 - `scroller` child: `layers = <5>; input-processors = <&zip_xy_to_scroll_mapper
   &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;`
 - `sniper` child: `layers = <7>; input-processors = <&zip_xy_scaler 3 8>;`

@@ -12,9 +12,9 @@ ZMK_COMBO(double_quotation, &kp DOUBLE_QUOTES, 20 21, ROBA_ALL_LAYERS, 40, 175)
 ZMK_COMBO(mb1, &mkp MB1, 18 19, ROBA_ALL_LAYERS, 40, 100)
 ZMK_COMBO(mb2, &mkp MB2, 19 20, ROBA_ALL_LAYERS, 40, 100)
 
-ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 25)
-ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 50, 175)
-ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 50, 175)
+ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 0)
+ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 40, 175)
+ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 40, 175)
 
 // U + I toggles the persistent MOUSE layer on/off. Active on BASE, MOUSE
 // (including AutoMouse) and SCROLL, so the same chord can turn it back off.

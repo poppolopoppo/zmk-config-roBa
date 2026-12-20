@@ -33,7 +33,9 @@ and `smart-mode`, and swaps `zephyr,axis-x`/`axis-y` because RoBa's sensor
 mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
 implement the trackball modes:
 
-- base: movement + `&zip_temp_layer 4 600` (AutoMouse layer 4, 600 ms);
+- base: movement + `&zip_temp_layer 4 600` (AutoMouse layer 4, 600 ms;
+  requires 300 ms keyboard idle and exits on any key except J/K/L positions
+  18/19/20);
 - layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,
   `&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)`;
 - layer 7 (`SNIPE`): `&zip_xy_scaler 3 8` (≈300 CPI equivalent from 800 CPI).

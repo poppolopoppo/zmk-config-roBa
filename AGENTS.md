@@ -134,7 +134,10 @@ KeyBeacon without explicit user approval.
 ## Trackball input processors
 
 `roBa_R.overlay`:
-- base `input-processors = <&zip_temp_layer 4 600>;`
+- base `input-processors = <&zip_temp_layer 4 600>;`; `&zip_temp_layer` sets
+  `require-prior-idle-ms = <300>` and `excluded-positions = <18 19 20>` so
+  trackball jitter cannot activate AutoMouse during typing and any non-J/K/L
+  key immediately leaves layer 4 (positions 18/19/20 are J/K/L mouse buttons).
 - `scroller` child: `layers = <5>; input-processors = <&zip_xy_to_scroll_mapper
   &zip_scroll_scaler 1 16 &zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)>;`
 - `sniper` child: `layers = <7>; input-processors = <&zip_xy_scaler 3 8>;`

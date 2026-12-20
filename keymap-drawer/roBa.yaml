@@ -471,3 +471,6 @@ combos:
 - p: [7, 8]
   k: {t: SCROLL, h: toggle}
   l: [BASE, MOUSE, SCROLL]
+- p: [34, 35, 36]
+  k: {t: BASE, h: recover}
+  l: [BASE, FUNCTION, NUM, ARROW, MOUSE, SCROLL, SERVICE, SNIPE, GAMING, ACCENTS]

@@ -51,7 +51,7 @@ KeyBeacon without explicit user approval.
 | --- | --- |
 | `config/roBa.keymap` | Keymap entry: includes ZMK/module headers + local includes |
 | `config/roBa/behaviors.dtsi` | Property overrides, macros, OS-select wrappers, hold-taps, smart NUM, swapper, host-OS node |
-| `config/roBa/combos.dtsi` | 10 combos via `ZMK_COMBO` (main-baseline combos 40 ms, new toggle combos 30 ms; prior-idle 0/100/175/250) |
+| `config/roBa/combos.dtsi` | 11 combos via `ZMK_COMBO` (main-baseline combos 40 ms, new toggle combos 30 ms, emergency recovery 50 ms; prior-idle 0/100/175/250) |
 | `config/roBa/layers.dtsi` | 10 layers via `ZMK_LAYER` (`display-name`), 43 bindings each |
 | `config/roBa.json` | Physical layout for keymap-drawer |
 | `config/west.yml` | Pinned west manifest |
@@ -104,6 +104,13 @@ KeyBeacon without explicit user approval.
   `&tog 5`). Main prior-idle 175 (100 for mb1/mb2). Both toggle chords are
   active on BASE, MOUSE (including AutoMouse) and SCROLL so either persistent
   layer can be switched off and they work together.
+- Emergency recovery combo `recovery`: `&to 0` on positions 34/35/36
+  (`LCTRL`+`LEFT_WIN`+`LEFT_ALT`), all layers, timeout 50 ms, prior-idle 0;
+  forces BASE and clears locked persistent layers.
+- ZMK Studio is enabled/unlocked; saved runtime keymap can persist across a
+  reflash and shadow compiled bindings. If observed behavior differs from
+  source, inspect/restore the stock keymap in Studio first (do not reset
+  settings as a first step).
 - `host_os` behavior (binding cell 1): `ROBA_OS_LINUX/WINDOWS/TOGGLE`;
   central-only `windows_mode`, resets to Linux. Node properties
   `unicode-behavior = <&uc>`, `linux-unicode-mode = <UC_MODE_LINUX>`,

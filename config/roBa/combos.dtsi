@@ -27,3 +27,8 @@ ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 30, 250)
 // it back off. Hold-I remains the quick momentary scroll shortcut.
 // Same strict 30ms / 250ms guard against fast i/o typing.
 ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 30, 250)
+
+// Emergency recovery: LCTRL + LEFT_WIN + LEFT_ALT (positions 34 35 36)
+// forces BASE via &to 0, clearing even persistent locked layers. No
+// prior-idle so it works immediately when another layer is stuck.
+ZMK_COMBO(recovery, &to 0, 34 35 36, ROBA_ALL_LAYERS, 50, 0)

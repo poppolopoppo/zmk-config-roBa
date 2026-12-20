@@ -87,6 +87,18 @@ Layer toggles: `U`+`I` toggles the persistent `MOUSE` layer (4) on/off;
 `MOUSE` (including AutoMouse) and `SCROLL`, so they work while either
 persistent layer is active.
 
+Emergency recovery: pressing **`LCTRL` + `LEFT_WIN` + `LEFT_ALT`** together
+(positions 34/35/36) sends `&to 0` and forces `BASE`, clearing even locked
+persistent layers.
+
+### ZMK Studio saved keymap
+
+ZMK Studio is enabled and unlocked. Runtime keymap changes are stored in
+settings and can survive a reflash, overriding the compiled stock keymap.
+If keys/layers behave differently from this configuration after flashing,
+inspect or restore the stock keymap in Studio before changing firmware; avoid
+a settings reset until that check is done.
+
 ### ACCENTS layer (`zmk-unicode`)
 
 The custom OS-specific accent macros/mod-morphs were replaced by direct

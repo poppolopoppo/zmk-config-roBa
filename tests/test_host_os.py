@@ -185,10 +185,11 @@ class HostOsTests(unittest.TestCase):
             "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 40, 175)",
             "ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 30, 250)",
             "ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 30, 250)",
+            "ZMK_COMBO(recovery, &to 0, 34 35 36, ROBA_ALL_LAYERS, 50, 0)",
         ]
         for line in expected:
             self.assertIn(line, combos)
-        self.assertEqual(len(re.findall(r"^ZMK_COMBO\(", combos, re.M)), 10)
+        self.assertEqual(len(re.findall(r"^ZMK_COMBO\(", combos, re.M)), 11)
 
     def test_runtime_dispatch(self):
         compiler = shutil.which("cc")
@@ -412,6 +413,7 @@ int main(void) {
         self.assertIn("&uc 0xE2 0xC2", raw)
         self.assertIn("&uc UC_SET_WIN_COMPOSE", raw)
         self.assertIn("&smart_num 2 0", raw)
+        self.assertIn("&to 0", raw)
         self.assertIn("&swapper", raw)
         self.assertFalse(any(key.startswith("&ac_") for key in raw))
         zmk_yml = (ROOT / "boards/shields/roBa/roBa.zmk.yml").read_bytes()

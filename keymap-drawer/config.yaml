@@ -80,6 +80,7 @@ parse_config:
     '&uc UC_SET_MACOS': {t: 'UC Mac', h: 'set'}
     '&uc UC_SET_EMACS': {t: 'UC Emacs', h: 'set'}
     '&smart_num 2 0': {t: 'NUM', h: 'smart'}
+    '&to 0': {t: 'BASE', h: recover}
     '&swapper': 'AltTab'
     '&host_os ROBA_OS_TOGGLE': {t: OS, h: toggle}
     '&host_os 2': {t: OS, h: toggle}

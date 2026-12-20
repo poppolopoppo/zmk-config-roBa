@@ -20,11 +20,13 @@
 // Input listeners: base = normal move + AutoMouse layer 4;
 // scroller/sniper overrides intentionally omit process-next so the
 // base temp-layer chain does not also run while scrolling/sniping.
-// MOUSE remaps 18/19/20 (J/K/L -> MB1/MB3/MB2) and 30/32 (M/. -> MB4/MB5);
-// any other key press (including SPACE/ENTER) immediately deactivates the
-// temporary layer instead of leaving a thumb key mapped to a mouse button.
+// MOUSE remaps 18/19/20 (J/K/L -> MB1/MB3/MB2) and 30/32 (M/. -> MB4/MB5).
+// Also exclude modifier positions 22/33 (Z/slash shift holds) and 34/35/36
+// (LCTRL/LEFT_WIN/LEFT_ALT) so holding GUI + mouse click can move/resize
+// windows without deactivating AutoMouse. Any other key press (including
+// SPACE/BACKSPACE/ENTER at 39/40/41) deactivates the temporary layer.
 &zip_temp_layer {
-    excluded-positions = <18 19 20 30 32>;
+    excluded-positions = <18 19 20 22 30 32 33 34 35 36>;
 };
 
 &trackball_listener {

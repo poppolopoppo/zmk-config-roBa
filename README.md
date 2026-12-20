@@ -34,8 +34,9 @@ mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
 implement the trackball modes:
 
 - base: movement + `&zip_temp_layer 4 700` (AutoMouse layer 4, 700 ms,
-  matching `main`; exits on any key that is not mapped to a mouse button on
-  MOUSE: 18/19/20 and 30/32);
+  matching `main`; stays active for MOUSE buttons 18/19/20 and 30/32 plus
+  modifier positions 22/33/34/35/36, so `GUI`/Shift/Ctrl/Alt + mouse click
+  works; any other key exits);
 - layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,
   `&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)`;
 - layer 7 (`SNIPE`): `&zip_xy_scaler 3 8` (≈300 CPI equivalent from 800 CPI).

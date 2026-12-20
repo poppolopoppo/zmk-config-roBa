@@ -145,11 +145,13 @@ KeyBeacon without explicit user approval.
 
 `roBa_R.overlay`:
 - base `input-processors = <&zip_temp_layer 4 700>;` (700 ms matches `main`);
-  `&zip_temp_layer` sets `excluded-positions = <18 19 20 30 32>` so any key
-  that is not a MOUSE mouse button immediately leaves layer 4 (18/19/20 are
-  J/K/L; 30/32 M/`.`). No `require-prior-idle-ms`; SPACE/BACKSPACE/ENTER
-  (positions 39/40/41) stay normal keys and deactivate the temporary layer.
-  SCROLL and SNIPE also leave thumb positions 40/41 transparent.
+  `&zip_temp_layer` sets `excluded-positions = <18 19 20 22 30 32 33 34 35 36>`
+  so MOUSE mouse buttons stay active (18/19/20 J/K/L; 30/32 M/`.`) and
+  modifier positions 22/33 (Z/`/` shift holds) and 34/35/36
+  (LCTRL/LEFT_WIN/LEFT_ALT) do not deactivate AutoMouse (needed for GUI+mouse
+  move/resize). No `require-prior-idle-ms`; SPACE/BACKSPACE/ENTER (positions
+  39/40/41) stay normal keys and deactivate the temporary layer. SCROLL and
+  SNIPE also leave thumb positions 40/41 transparent.
 - Sensor-timing migration exception: `main`'s external PMW3610 driver used
   125 Hz software polling, 3264 ms RUN downshift and 20 ms REST1 sampling;
   the built-in Zephyr driver is interrupt-driven with fixed register init

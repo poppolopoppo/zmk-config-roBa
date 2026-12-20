@@ -55,7 +55,7 @@ processor layers refer to 4/5/7):
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
 | 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
-| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 600 ms timeout); chord `U`+`I` toggles persistent MOUSE on/off |
+| 4 | `MOUSE` | AutoMouse mouse buttons (MB1–MB5, 600 ms timeout; J/K/L = MB1/MB3/MB2, M/`.` and Backspace/Enter = MB4/MB5); chord `U`+`I` toggles persistent MOUSE on/off |
 | 5 | `SCROLL` | Trackball scroll (hold `I`; chord `I`+`O` toggles it on/off) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
 | 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`) |

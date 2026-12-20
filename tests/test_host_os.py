@@ -98,6 +98,14 @@ class HostOsTests(unittest.TestCase):
         self.assertEqual(layers["ARROW"][27], "&swapper")
         self.assertEqual(layers["ARROW"][28], "&kp PAGE_DOWN")
 
+        mouse = layers["MOUSE"]
+        for pos, binding in {
+            18: "&mkp MB1", 19: "&mkp MB3", 20: "&mkp MB2",
+            30: "&mkp MB4", 32: "&mkp MB5",
+            40: "&mkp MB4", 41: "&mkp MB5",
+        }.items():
+            self.assertEqual(mouse[pos], binding, pos)
+
         service = layers["SERVICE"]
         self.assertEqual(service[4], "&host_os ROBA_OS_TOGGLE")
         self.assertEqual([service[i] for i in range(22, 28)],
@@ -345,7 +353,7 @@ int main(void) {
         for removed in ("irq-gpios", "snipe-layers", "CONFIG_PMW3610"):
             self.assertNotIn(removed, overlay)
         self.assertRegex(overlay, r"input-processors = <&zip_temp_layer 4 600>;")
-        self.assertRegex(overlay, r"&zip_temp_layer \{\s+require-prior-idle-ms = <300>;\s+excluded-positions = <18 19 20>;\s+\};")
+        self.assertRegex(overlay, r"&zip_temp_layer \{\s+require-prior-idle-ms = <300>;\s+excluded-positions = <18 19 20 30 32 40 41>;\s+\};")
         self.assertRegex(overlay, r"scroller: scroller \{\s+layers = <5>;\s+input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform \(INPUT_TRANSFORM_Y_INVERT\)>;")
         self.assertRegex(overlay, r"sniper: sniper \{\s+layers = <7>;\s+input-processors = <&zip_xy_scaler 3 8>;")
         self.assertNotRegex(overlay, r"\bprocess-next\s*;")

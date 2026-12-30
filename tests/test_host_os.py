@@ -148,7 +148,7 @@ class HostOsTests(unittest.TestCase):
         self.assertIn("&mt {\n    tapping-term-ms = <200>;\n    flavor = \"balanced\";\n    quick-tap-ms = <150>;\n    require-prior-idle-ms = <150>;", source)
         self.assertIn("hm_r: homerow-mods-right {\n            compatible = \"zmk,behavior-hold-tap\";\n            #binding-cells = <2>;\n            tapping-term-ms = <280>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            require-prior-idle-ms = <175>;", source)
         self.assertEqual(source.count("tapping-term-ms = <175>;\n            flavor = \"balanced\";\n            quick-tap-ms = <175>;\n            hold-trigger-key-positions"), 2)
-        self.assertIn('lt_scroll: layer-tap-scroll {\n            compatible = "zmk,behavior-hold-tap";\n            #binding-cells = <2>;\n            tapping-term-ms = <175>;\n            flavor = "balanced";\n            bindings = <&mo>, <&kp>;\n        };', source)
+        self.assertIn('lt_scroll: layer-tap-scroll {\n            compatible = "zmk,behavior-hold-tap";\n            #binding-cells = <2>;\n            tapping-term-ms = <175>;\n            flavor = "tap-preferred";\n            bindings = <&mo>, <&kp>;\n        };', source)
         for removed in ("ac_", "hm_l", "mc_find", "mc_save:", "mc_save_esc",
                         "mc_seln", "mc_selall", "to_layer_0", "lt_to_layer_0",
                         "automouse-layer", "scroll-layers", "snipe-layers"):
@@ -163,7 +163,7 @@ class HostOsTests(unittest.TestCase):
         smart_num = re.search(r"ZMK_HOLD_TAP\(smart_num,\n(.*?)\n\)", source, re.S)[1]
         self.assertNotIn("require-prior-idle", smart_num)
         self.assertNotIn("quick-tap-ms", smart_num)
-        self.assertIn("flavor = \"balanced\";", smart_num)
+        self.assertIn("flavor = \"hold-preferred\";", smart_num)
         self.assertIn("tapping-term-ms = <200>;", smart_num)
         self.assertIn("tapping-term-ms = <350>;", source)
         self.assertIn("ignored-key-positions = <6 27>;", source)
@@ -183,8 +183,8 @@ class HostOsTests(unittest.TestCase):
             "ZMK_COMBO(eq, &kp EQUAL, 24 25, 0 2, 40, 0)",
             "ZMK_COMBO(ctrl_alt_del, &kp LC(LA(DELETE)), 34 42, ROBA_ALL_LAYERS, 40, 175)",
             "ZMK_COMBO(gaming, &tog 8, 0 1 8 9, ROBA_ALL_LAYERS, 40, 175)",
-            "ZMK_COMBO(mouse_toggle, &tog 4, 6 7, 0 4 5, 30, 250)",
-            "ZMK_COMBO(scroll_toggle, &tog 5, 7 8, 0 4 5, 30, 250)",
+            "ZMK_COMBO(mouse_toggle, &tog 4, 6 18, 0 4 5, 40, 250)",
+            "ZMK_COMBO(scroll_toggle, &tog 5, 7 19, 0 4 5, 40, 250)",
             "ZMK_COMBO(recovery, &to 0, 34 35 36, ROBA_ALL_LAYERS, 50, 0)",
         ]
         for line in expected:
@@ -364,8 +364,7 @@ int main(void) {
         for removed in ("irq-gpios", "snipe-layers", "CONFIG_PMW3610"):
             self.assertNotIn(removed, overlay)
         self.assertRegex(overlay, r"input-processors = <&zip_temp_layer 4 700>;")
-        self.assertRegex(overlay, r"&zip_temp_layer \{\s+excluded-positions = <18 19 20 22 30 32 33 34 35 36>;\s+\};")
-        self.assertNotIn("require-prior-idle-ms", overlay)
+        self.assertRegex(overlay, r"&zip_temp_layer \{\s+require-prior-idle-ms = <300>;\s+excluded-positions = <18 19 20 22 30 32 33 34 35 36>;\s+\};")
         self.assertRegex(overlay, r"scroller: scroller \{\s+layers = <5>;\s+input-processors = <&zip_xy_to_scroll_mapper &zip_scroll_scaler 1 16 &zip_scroll_transform \(INPUT_TRANSFORM_Y_INVERT\)>;")
         self.assertRegex(overlay, r"sniper: sniper \{\s+layers = <7>;\s+input-processors = <&zip_xy_scaler 3 8>;")
         self.assertNotRegex(overlay, r"\bprocess-next\s*;")

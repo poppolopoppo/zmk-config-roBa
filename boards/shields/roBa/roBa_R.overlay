@@ -25,7 +25,12 @@
 // (LCTRL/LEFT_WIN/LEFT_ALT) so holding GUI + mouse click can move/resize
 // windows without deactivating AutoMouse. Any other key press (including
 // SPACE/BACKSPACE/ENTER at 39/40/41) deactivates the temporary layer.
+// Require 300ms without a keystroke before AutoMouse may activate: trackball
+// jitter during fast typing must not temporarily remap J/K/L/M/. to mouse
+// buttons. Cursor movement still works immediately; only the layer activation
+// waits for the typing pause.
 &zip_temp_layer {
+    require-prior-idle-ms = <300>;
     excluded-positions = <18 19 20 22 30 32 33 34 35 36>;
 };
 

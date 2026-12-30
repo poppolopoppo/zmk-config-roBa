@@ -33,10 +33,11 @@ and `smart-mode`, and swaps `zephyr,axis-x`/`axis-y` because RoBa's sensor
 mounting maps horizontal motion to the sensor Y axis. ZMK input-processors
 implement the trackball modes:
 
-- base: movement + `&zip_temp_layer 4 700` (AutoMouse layer 4, 700 ms,
-  matching `main`; stays active for MOUSE buttons 18/19/20 and 30/32 plus
-  modifier positions 22/33/34/35/36, so `GUI`/Shift/Ctrl/Alt + mouse click
-  works; any other key exits);
+- base: movement + `&zip_temp_layer 4 700` (AutoMouse layer 4, 700 ms;
+  requires 300 ms without a keystroke before activating so trackball jitter
+  cannot trigger mouse buttons during fast typing; stays active for MOUSE
+  buttons 18/19/20 and 30/32 plus modifier positions 22/33/34/35/36, so
+  `GUI`/Shift/Ctrl/Alt + mouse click works; any other key exits);
 - layer 5 (`SCROLL`): `&zip_xy_to_scroll_mapper`, `&zip_scroll_scaler 1 16`,
   `&zip_scroll_transform (INPUT_TRANSFORM_Y_INVERT)`;
 - layer 7 (`SNIPE`): `&zip_xy_scaler 3 8` (≈300 CPI equivalent from 800 CPI).
@@ -63,8 +64,8 @@ processor layers refer to 4/5/7):
 | 1 | `FUNCTION` | F1–F13 (hold `ENTER`) |
 | 2 | `NUM` | Numpad + symbols; thumb smart-NUM: hold = layer 2, single tap = no-op, double-tap = toggle persistent layer 2 |
 | 3 | `ARROW` | Navigation/editor shortcuts; hold `SPACE`; position 27 (base `:`) is an Alt-Tab swapper |
-| 4 | `MOUSE` | AutoMouse mouse buttons (700 ms timeout; J/K/L = MB1/MB3/MB2, M/`.` = MB4/MB5; Space/Enter and other thumb keys stay normal and exit AutoMouse); chord `U`+`I` toggles persistent MOUSE on/off |
-| 5 | `SCROLL` | Trackball scroll (hold `I`; chord `I`+`O` toggles it on/off; thumb Backspace/Enter stay normal) |
+| 4 | `MOUSE` | AutoMouse mouse buttons (700 ms timeout; J/K/L = MB1/MB3/MB2, M/`.` = MB4/MB5; Space/Enter and other thumb keys stay normal and exit AutoMouse); vertical chord `U`+`J` toggles persistent MOUSE on/off |
+| 5 | `SCROLL` | Trackball scroll (hold `I`; vertical chord `I`+`K` toggles it on/off; thumb Backspace/Enter stay normal) |
 | 6 | `SERVICE` | Media/Bluetooth/tasks/bootloader, host-OS toggle, Unicode mode keys |
 | 7 | `SNIPE` | Slow/precise trackball aim + mouse buttons (hold `DEL`; thumb Backspace/Enter stay normal) |
 | 8 | `GAMING` | WASD/plain-key gaming layer (combo Q+W+O+P toggles) |
@@ -74,19 +75,20 @@ The keymap is split into `config/roBa.keymap` (entry) plus
 `config/roBa/behaviors.dtsi`, `combos.dtsi`, and `layers.dtsi`, using
 `zmk-helpers` macros. Timings follow `main` except for the new mappings:
 layer-taps use standard `&lt` (tap-preferred, 200 ms term, quick-tap 150,
-prior-idle 100); `I` uses a balanced 175 ms scroll hold-tap without
-quick-tap. The old
+prior-idle 100); `I` uses a tap-preferred 175 ms scroll hold-tap without
+quick-tap so fast typing cannot resolve `i` as a held SCROLL layer. The old
 `lt_to_layer_0` trick was dropped because `&to 0` on tap cleared other active
-layers (including toggled NUM). Smart-NUM single tap is intentionally a no-op;
-double-tap toggles persistent NUM on/off so multiple NUM characters can be
-chained at speed, and hold gives momentary NUM. The old `&num_word` path was
-removed because the full NUM overlay remapped following letters before
-auto-layer deactivated.
+layers (including toggled NUM). Smart-NUM uses `hold-preferred` so holding the
+thumb engages NUM immediately regardless of release order, matching the 0.3
+`&mo 2` hold. Single tap is intentionally a no-op; double-tap toggles
+persistent NUM on/off so multiple NUM characters can be chained at speed. The
+old `&num_word` path was removed because the full NUM overlay remapped
+following letters before auto-layer deactivated.
 
-Layer toggles: `U`+`I` toggles the persistent `MOUSE` layer (4) on/off;
-`I`+`O` toggles `SCROLL` (5) on/off. Both chords are active on `BASE`,
-`MOUSE` (including AutoMouse) and `SCROLL`, so they work while either
-persistent layer is active.
+Layer toggles: vertical same-column chord `U`+`J` toggles the persistent
+`MOUSE` layer (4) on/off; `I`+`K` toggles `SCROLL` (5) on/off. Both chords
+are active on `BASE`, `MOUSE` (including AutoMouse) and `SCROLL`, so they
+work while either persistent layer is active.
 
 Emergency recovery: pressing **`LCTRL` + `LEFT_WIN` + `LEFT_ALT`** together
 (positions 34/35/36) sends `&to 0` and forces `BASE`, clearing even locked

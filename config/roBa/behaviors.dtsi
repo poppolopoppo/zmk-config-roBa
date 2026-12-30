@@ -340,11 +340,15 @@
             bindings = <&kp>, <&kp>;
         };
 
+        // Tap-preferred so typing "i" followed quickly by another key always
+        // resolves as a tap; only actually holding I for 175ms engages
+        // SCROLL. "balanced" resolved I as a held layer whenever the next
+        // key was released before I during fast typing rolls.
         lt_scroll: layer-tap-scroll {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             tapping-term-ms = <175>;
-            flavor = "balanced";
+            flavor = "tap-preferred";
             bindings = <&mo>, <&kp>;
         };
     };
@@ -356,13 +360,18 @@
 // Hold deliberately has no require-prior-idle-ms so NUM can be held
 // immediately while typing; there is also no quick-tap so a tap followed by
 // holding NUM remains a momentary hold instead of a double-tap toggle.
+// hold-preferred is required for fast NUM holds: balanced only resolves hold
+// if the other key is released before the thumb, so lifting the thumb first
+// resolved as a tap and replayed the symbol on BASE (ZMK 0.3 had plain &mo 2
+// which was release-order independent). With hold-preferred any other key
+// press engages NUM immediately, matching &mo 2 while preserving tap/double-tap.
 // Single tap must stay a no-op: &num_word with the full NUM overlay remaps
 // following letters before auto-layer deactivates, causing layer misfires.
 // 350ms tap-dance window covers the nested hold-tap delay; upstream 200ms
 // missed normal double-taps here.
 ZMK_HOLD_TAP(smart_num,
     bindings = <&mo>, <&num_dance>;
-    flavor = "balanced";
+    flavor = "hold-preferred";
     tapping-term-ms = <200>;
 )
 
